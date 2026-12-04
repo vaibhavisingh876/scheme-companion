@@ -17,19 +17,10 @@ export const checkTextGenderHeuristics = (schemeText, userGender) => {
   return conflicts;
 };
 
-export const checkTextReservedCasteHeuristics = (titleAndTags, userCategory) => {
+export const checkTextReservedCasteHeuristics = (titleAndTags, userCategory, userEconomicCategory = "unknown") => {
   const conflicts = [];
-  if (userCategory === "general") {
-    const reservedOnlyPattern =
-      /\b(?:sc(?:\s*(?:&|and|\/)\s*st)?|st|scheduled caste(?:s)?|scheduled tribes?|obcs?|ebcs?|bcs?|backward classes?|minorities)\b/;
-
-    if (reservedOnlyPattern.test(titleAndTags)) {
-      conflicts.push("reserved_category_only");
-    }
-  }
-
   const explicitReservedTarget =
-    /\b(?:scheduled castes?|sc students?|\bsc\b|scheduled tribes?|st students?|\bst\b|obc students?|\bobc\b|ebc students?|\bebc\b|backward classes?|minority students?)\b/.exec(titleAndTags);
+    /\b(?:vjnt|vimukta jati|denotified tribes?|sbc|special backward classes?|sebc|nt|nomadic tribes?|scheduled castes?|sc students?|\bsc\b|scheduled tribes?|st students?|\bst\b|obc students?|\bobc\b|ebc students?|\bebc\b|backward classes?|minority students?|ews|economically weaker section)\b/.exec(titleAndTags);
   if (explicitReservedTarget) {
     const label = explicitReservedTarget[0];
     const target = /scheduled caste|\bsc\b/.test(label)
@@ -38,10 +29,25 @@ export const checkTextReservedCasteHeuristics = (titleAndTags, userCategory) => 
       ? "st"
       : /\bobc\b|backward class/.test(label)
       ? "obc"
+      : /\bvjnt\b|vimukta jati|denotified tribe/.test(label)
+      ? "vjnt"
+      : /\bsbc\b|special backward/.test(label)
+      ? "sbc"
+      : /\bsebc\b/.test(label)
+      ? "sebc"
+      : /\bnt\b|nomadic tribe/.test(label)
+      ? "nt"
       : /\bebc\b/.test(label)
       ? "ebc"
+      : /\bews\b|economically weaker section/.test(label)
+      ? "ews"
       : "minority";
-    if (userCategory !== target) {
+    const knownCategory = userCategory && userCategory !== "unknown";
+    const knownEconomicCategory = userEconomicCategory && userEconomicCategory !== "unknown";
+    const matches = target === "ews"
+      ? knownEconomicCategory && userEconomicCategory === "ews"
+      : knownCategory && userCategory === target;
+    if ((target === "ews" && knownEconomicCategory && !matches) || (target !== "ews" && knownCategory && !matches)) {
       conflicts.push("reserved_category_only");
     }
   }

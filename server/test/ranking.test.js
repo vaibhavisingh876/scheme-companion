@@ -47,6 +47,27 @@ test("missing cross-encoder scores fall back to retrieval order", () => {
   assert.deepEqual(ranked.map((s) => s.id), ["first", "second", "third"]);
 });
 
+test("target-group mismatches are demoted, not dropped", () => {
+  const ranked = rankEligibilityResults([
+    { ...scheme("farmer-only", "match", 9), _recommendationExcluded: true },
+    scheme("generic-match", "match", 1),
+    scheme("unknown", "unknown", 5),
+  ]);
+  assert.deepEqual(ranked.map((s) => s.id), [
+    "generic-match",
+    "unknown",
+    "farmer-only",
+  ]);
+});
+
+test("demoted target-group schemes still disappear when the limit allows nothing else", () => {
+  const ranked = rankEligibilityResults(
+    [{ ...scheme("farmer-only", "unknown", 0), _recommendationExcluded: true }],
+    { limit: 20 }
+  );
+  assert.deepEqual(ranked.map((s) => s.id), ["farmer-only"]);
+});
+
 test("results are capped at the limit (default 20, or fewer candidates)", () => {
   const many = Array.from({ length: 30 }, (_, i) =>
     scheme(`s${i}`, "match", 30 - i)

@@ -15,6 +15,12 @@ export const rankEligibilityResults = (schemes, { limit = 20 } = {}) => {
   );
 
   const ordered = [...eligible].sort((a, b) => {
+    // Target-group mismatches reduce fit but do not prove ineligibility, so
+    // keep them in the list and push them behind relevant results.
+    const aExcluded = a?._recommendationExcluded ? 1 : 0;
+    const bExcluded = b?._recommendationExcluded ? 1 : 0;
+    if (aExcluded !== bExcluded) return aExcluded - bExcluded;
+
     const statusDifference =
       (STATUS_RANK[a._eligibilityStatus] ?? 1) - (STATUS_RANK[b._eligibilityStatus] ?? 1);
     if (statusDifference !== 0) return statusDifference;

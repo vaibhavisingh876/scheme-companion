@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   verifyEligibility,
   verifySchemeEligibility,
-  columnsToRules,
 } from "../src/services/ai/recommendation/verification.js";
 
 const profile = {
@@ -121,17 +120,10 @@ test("a hard failure outranks an unknown criterion", () => {
   assert.equal(result.status, "no_match");
 });
 
-test("columnsToRules derives female-only from isFemaleOnly", () => {
-  const rules = columnsToRules({ isFemaleOnly: true, name: "X" });
-  assert.deepEqual(rules.gender, ["female"]);
-});
-
-test("verifySchemeEligibility combines Groq rules and structured columns", () => {
+test("verifySchemeEligibility uses persisted Groq rules when present", () => {
   const scheme = {
     id: "1",
     name: "Scholarship",
-    isFemaleOnly: true,
-    maxIncome: 300000,
     eligibility: "Only female students with family income below 3 lakh.",
   };
   const result = verifySchemeEligibility(scheme, profile, {
@@ -139,10 +131,10 @@ test("verifySchemeEligibility combines Groq rules and structured columns", () =>
     age: { min: 18, max: 30 },
   });
   assert.equal(result.status, "match");
-  assert.deepEqual(result.sources.sort(), ["columns", "groq"]);
+  assert.deepEqual(result.sources, ["groq"]);
 });
 
-test("text heuristics only run when Groq rules are absent", () => {
+test("text heuristics apply per field when Groq rules omit that field", () => {
   const scheme = {
     id: "2",
     name: "Widow Pension Scheme",
@@ -156,12 +148,24 @@ test("text heuristics only run when Groq rules are absent", () => {
   assert.equal(withoutGroq.status, "no_match");
   assert.ok(withoutGroq.sources.includes("heuristics"));
 
-  const withGroq = verifySchemeEligibility(scheme, maleProfile, { ...emptyRules });
-  assert.notEqual(withGroq.status, "no_match");
-  assert.ok(!withGroq.sources.includes("heuristics"));
+  // A Groq extraction that does not cover gender must not suppress the
+  // explicit gender restriction in the scheme title/tags.
+  const withGroqWithoutGender = verifySchemeEligibility(scheme, maleProfile, {
+    ...emptyRules,
+  });
+  assert.equal(withGroqWithoutGender.status, "no_match");
+  assert.ok(withGroqWithoutGender.sources.includes("heuristics"));
+
+  // An extracted gender rule is authoritative and suppresses the heuristic.
+  const withGroqGender = verifySchemeEligibility(scheme, maleProfile, {
+    ...emptyRules,
+    gender: ["male", "female"],
+  });
+  assert.equal(withGroqGender.status, "match");
+  assert.ok(!withGroqGender.sources.includes("heuristics"));
 });
 
-test("verifySchemeEligibility excludes confirmed column conflicts", () => {
+test("verifySchemeEligibility no longer derives rules from normalized columns", () => {
   const scheme = {
     id: "3",
     name: "Men Only Scheme",
@@ -170,5 +174,28 @@ test("verifySchemeEligibility excludes confirmed column conflicts", () => {
     eligibility: "For male applicants.",
   };
   const result = verifySchemeEligibility(scheme, profile);
-  assert.equal(result.status, "no_match");
+  assert.ok(!result.sources.includes("columns"));
+  assert.equal(result.status, "unknown");
+});
+
+test("post-matric schemes target higher education, not school", () => {
+  const scheme = {
+    id: "5",
+    name: "Post Matric Scholarship",
+    description: "Scholarship for students continuing after class 10.",
+    eligibility: "Students who passed matriculation and are pursuing higher study.",
+  };
+
+  const higher = verifySchemeEligibility(scheme, profile);
+  assert.equal(higher.status, "match");
+  assert.equal(
+    higher.checks.find((check) => check.field === "educationLevel")?.result,
+    "match"
+  );
+
+  const school = verifySchemeEligibility(scheme, {
+    ...profile,
+    educationLevel: "school",
+  });
+  assert.equal(school.status, "no_match");
 });

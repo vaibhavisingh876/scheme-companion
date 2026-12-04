@@ -1,5 +1,4 @@
 import prisma from "../config/prisma.js";
-import { buildSchemeFilters } from "../services/filterBuilder.js";
 import { candidateCache } from "../utils/cache.js";
 
 const SCHEME_LIST_SELECT = {
@@ -11,20 +10,7 @@ const SCHEME_LIST_SELECT = {
   category: true,
   ministry: true,
   state: true,
-  gender: true,
-  occupation: true,
-  educationLevel: true,
-  allowedCategories: true,
-  allowedStates: true,
-  allowedGenders: true,
-  allowedOccupations: true,
-  allowedEducationLevels: true,
-  minIncome: true,
-  maxIncome: true,
-  minAge: true,
-  maxAge: true,
   isScholarship: true,
-  isFemaleOnly: true,
   schemeFor: true,
   applicationLink: true,
   sourceUrl: true,
@@ -89,39 +75,6 @@ export const getAllSchemes = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to load schemes.",
-      schemes: [],
-      count: 0,
-    });
-  }
-};
-
-/**
- * POST /api/schemes/search — manual filter search
- */
-export const searchSchemes = async (req, res) => {
-  try {
-    const { gender, state, occupation, educationLevel, income, casteCategory } = req.body;
-
-    const profile = { gender, state, occupation, educationLevel, income, casteCategory };
-    const where = buildSchemeFilters(profile, { strictOccupation: true });
-
-    const schemes = await prisma.scheme.findMany({
-      where,
-      select: SCHEME_LIST_SELECT,
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    });
-
-    return res.status(200).json({
-      success: true,
-      schemes,
-      count: schemes.length,
-    });
-  } catch (error) {
-    console.error("searchSchemes Error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Search failed. Please try again.",
       schemes: [],
       count: 0,
     });

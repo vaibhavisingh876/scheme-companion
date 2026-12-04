@@ -12,8 +12,8 @@ const EXPR = `(
   setweight(to_tsvector('english', coalesce(description,'') || ' ' || coalesce(benefits,'')),'C')
 )`;
 
-// Prisma migrations own all tables, including GroqEligibilityRules. This script
-// only adds the expression GIN index, which Prisma cannot represent in schema.
+// Prisma migrations own the database tables. This script only adds the
+// expression GIN index, which Prisma cannot represent in schema.
 async function main() {
   const client = await pool.connect();
   try {

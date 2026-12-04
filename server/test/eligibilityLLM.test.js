@@ -5,6 +5,7 @@ import {
   parseRulesResponse,
   createEligibilityLLM,
   isAbortError,
+  isDailyLimitError,
 } from "../src/services/ai/recommendation/eligibilityLLM.js";
 
 const quietLogger = { warn() {}, log() {}, error() {} };
@@ -45,14 +46,15 @@ test("parseRulesResponse validates each rule set and keeps good indices", () => 
     JSON.stringify({
       results: [
         { index: 0, rules },
-        { index: 1, rules: { gender: ["female"] } }, // missing source evidence
+        { index: 1, rules: { gender: ["female"] } }, // evidence is advisory
         { index: "x", rules },
       ],
     }),
     quietLogger
   );
-  assert.equal(byIndex.size, 1);
+  assert.equal(byIndex.size, 2);
   assert.deepEqual(byIndex.get(0).gender, ["female"]);
+  assert.deepEqual(byIndex.get(1).gender, ["female"]);
 });
 
 test("requestRules returns validated rules plus usage/call counts", async () => {
@@ -128,4 +130,33 @@ test("isAbortError recognises aborted signals and abort error names", () => {
   assert.equal(isAbortError({ name: "AbortError" }), true);
   assert.equal(isAbortError({ name: "TimeoutError" }), true);
   assert.equal(isAbortError(new Error("boom")), false);
+});
+
+test("daily token limits are detected and never retried", async () => {
+  const dailyLimit = new Error(
+    '429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` on tokens per day (TPD): Limit 200000, Used 198805","type":"tokens","code":"rate_limit_exceeded"}}'
+  );
+  dailyLimit.status = 429;
+  assert.equal(isDailyLimitError(dailyLimit), true);
+  assert.equal(
+    isDailyLimitError(new Error("Rate limit reached on tokens per minute (TPM)")),
+    false
+  );
+
+  let attempts = 0;
+  const client = fakeClient(() => {
+    attempts++;
+    throw dailyLimit;
+  });
+  const llm = createEligibilityLLM({
+    client,
+    minCallIntervalMs: 0,
+    logger: quietLogger,
+  });
+
+  await assert.rejects(
+    () => llm.requestRules(["a"], { recoverMissing: false, max429Retries: 3 }),
+    /tokens per day/
+  );
+  assert.equal(attempts, 1);
 });

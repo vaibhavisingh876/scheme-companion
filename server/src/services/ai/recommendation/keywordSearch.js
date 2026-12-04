@@ -35,9 +35,14 @@ const buildWebsearchQuery = (text) => {
  * array signals "keyword stage unavailable", letting the caller fall back to
  * vector-only retrieval without breaking the request.
  */
-export const keywordSearch = async (queryText, limit = 100) => {
+export const keywordSearch = async (queryText, limit = 100, stateScope = "") => {
   const tsqueryInput = buildWebsearchQuery(queryText);
   if (!tsqueryInput) return [];
+
+  const scope = String(stateScope || "").trim();
+  const scoped = scope && scope !== "unknown";
+  const params = [tsqueryInput, limit];
+  if (scoped) params.push(scope);
 
   try {
     const rows = await prisma.$queryRawUnsafe(
@@ -45,10 +50,10 @@ export const keywordSearch = async (queryText, limit = 100) => {
          FROM "Scheme"
         WHERE "isActive" = true
           AND ${SEARCH_VECTOR_EXPR} @@ websearch_to_tsquery('english', $1)
+          ${scoped ? `AND (coalesce("state", 'all') = 'all' OR "state" = $3)` : ""}
         ORDER BY score DESC
         LIMIT $2::int`,
-      tsqueryInput,
-      limit
+      ...params
     );
     return rows.map((r) => ({ id: r.id, score: Number(r.score) }));
   } catch (err) {

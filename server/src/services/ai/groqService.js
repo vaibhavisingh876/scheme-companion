@@ -42,7 +42,10 @@ Return ONLY a valid JSON object with these exact fields:
   "state": string,
   "income": number or null,
   "educationLevel": "higher_education" | "school" | "unknown",
-  "casteCategory": "general" | "sc" | "st" | "obc" | "minority" | "unknown",
+  "casteCategory": "general" | "sc" | "st" | "obc" | "vjnt" | "sbc" | "sebc" | "nt" | "ebc" | "minority" | "unknown",
+  "economicCategory": "ews" | "unknown",
+  "institutionType": "government" | "government-aided" | "local-body" | "private" | "residential" | "unknown",
+  "supportTypes": ["scholarship", "education_loan", "fee_assistance"],
   "primaryIntent": "student" | "business" | "job" | "medical" | "treatment" | "loan" | "scholarship" | "marriage" | "death" | "disability" | "maternity" | "farmer" | "unemployed" | "startup-funding" | "widow-support" | "housing" | "sanitation" | "pension" | "unknown"
 }
 
@@ -104,7 +107,10 @@ Translate the user's need into 3-5 concise, comma-separated search phrases using
   "higher_education": college, university, degree, B.Tech, M.Tech, MBA, graduation
   "school": school, 10th, 12th, class 10, class 12, matric
   Else: "unknown"
-- CasteCategory: "general" | "sc" | "st" | "obc" | "minority" | "unknown". If unmentioned, return "unknown". Never assume "general".
+- CasteCategory: "general" | "sc" | "st" | "obc" | "vjnt" | "sbc" | "sebc" | "nt" | "ebc" | "minority" | "unknown". Preserve a specific group such as VJNT instead of mapping it to a broader group. If unmentioned, return "unknown". Never assume "general".
+- EconomicCategory: return "ews" only when the beneficiary explicitly says EWS / Economically Weaker Section; otherwise "unknown".
+- InstitutionType: the beneficiary's school type, only when explicitly stated: government, government-aided, local-body, private, residential, or unknown. Do not confuse the student's school type with scheme school eligibility.
+- supportTypes: include each support type explicitly requested; a request for "a loan or scholarship" includes both scholarship and education_loan. Include fee_assistance when the user asks for help paying school or tuition fees.
 - PrimaryIntent: Must represent the beneficiary's true need:
   - When help is for medical treatment, cancer, surgery, illness, hospital care, set to "treatment" or "medical" (even if the user asks for a "loan" or "paisa" to pay for it!).
   - "scholarship chahiye" -> "scholarship"
@@ -151,6 +157,30 @@ export const extractUserProfile = async (message, metrics = {}) => {
       response?.choices?.[0]?.message?.content || "{}";
 
     const parsed = JSON.parse(rawContent);
+
+    // Preserve explicit details even if the model omits these optional fields.
+    if (/\b(?:ews|economically weaker section)\b/i.test(message)) {
+      parsed.economicCategory = "ews";
+    }
+    const validSupportTypes = new Set(["scholarship", "education_loan", "fee_assistance"]);
+    const supportTypes = new Set(
+      Array.isArray(parsed.supportTypes)
+        ? parsed.supportTypes.filter((type) => validSupportTypes.has(type))
+        : []
+    );
+    if (/\bscholarships?\b/i.test(message)) supportTypes.add("scholarship");
+    if (/\b(?:education|student|school)?\s*(?:loan|credit|udhaar)\b/i.test(message)) supportTypes.add("education_loan");
+    if (/\b(?:fees?|tuition|can(?:not|'t) afford|afford the fees)\b/i.test(message)) supportTypes.add("fee_assistance");
+    parsed.supportTypes = [...supportTypes];
+    if (/\bprivate\s+(?:unaided\s+)?school\b/i.test(message)) {
+      parsed.institutionType = "private";
+    } else if (/\bgovernment[- ]aided\s+school\b/i.test(message)) {
+      parsed.institutionType = "government-aided";
+    } else if (/\b(?:government|govt\.?|public)\s+school\b/i.test(message)) {
+      parsed.institutionType = "government";
+    } else if (/\blocal[- ]body\s+school\b/i.test(message)) {
+      parsed.institutionType = "local-body";
+    }
 
     if (!parsed.state || parsed.state === "unknown") {
       parsed.state = findExplicitState(message) || "unknown";

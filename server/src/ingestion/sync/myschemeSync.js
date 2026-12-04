@@ -7,10 +7,44 @@ import {
   buildEligibilityEmbeddingText,
 } from "../../services/ai/embeddingService.js";
 import { delay } from "../../utils/helpers.js";
-import { eligibilitySourceChanged } from "../../services/ai/recommendation/eligibilityHash.js";
+import { eligibilitySourceChanged, sourceHashOf } from "../../services/ai/recommendation/eligibilityHash.js";
+import {
+  extractHeuristicRules,
+  HEURISTIC_MODEL_VERSION,
+} from "../../services/ai/recommendation/heuristicRules.js";
 
 // schemeCategory entries arrive as { label, value } objects; the DB column is String.
 const toLabel = (v) => (v && typeof v === "object" ? v.label || v.name || "" : v);
+
+// Deterministic regex rules are written during ingestion so recommendations can
+// filter without spending Groq quota. Returns null when nothing explicit was
+// found, leaving the row pending for the LLM warmer.
+const buildHeuristicEligibility = (eligibilityText) => {
+  const rules = extractHeuristicRules(eligibilityText);
+  if (!rules) return null;
+  const extractedAt = new Date();
+  return {
+    eligibilityRules: rules,
+    eligibilitySourceHash: sourceHashOf(eligibilityText),
+    eligibilityStatus: "success",
+    eligibilityModelVersion: HEURISTIC_MODEL_VERSION,
+    eligibilityAttempts: 0,
+    eligibilityLastError: null,
+    eligibilityExtractedAt: extractedAt,
+    eligibilityLastAttemptAt: extractedAt,
+  };
+};
+
+const resetEligibilityFields = () => ({
+  eligibilityRules: null,
+  eligibilitySourceHash: null,
+  eligibilityStatus: "pending",
+  eligibilityModelVersion: null,
+  eligibilityAttempts: 0,
+  eligibilityLastError: null,
+  eligibilityExtractedAt: null,
+  eligibilityLastAttemptAt: null,
+});
 
 // Mirrors test.js: search fields are derived from the detail payload itself.
 const buildSearchFields = (detail, slug) => ({
@@ -42,6 +76,36 @@ const connectWithRetry = async (retries = 5, delayMs = 2000) => {
       }
     }
   }
+};
+
+// Supabase's pooled connections can drop mid-sync (idle recycle / network).
+// Sync writes are idempotent, so retrying a failed chunk with a fresh
+// connection is safe and prevents the whole run from being marked failed.
+const isTransientDbError = (error) =>
+  /connection|timeout|ECONNRESET|closed|Can't reach|Server has closed|P1001|P2024|ETIMEDOUT/i.test(
+    String(error?.message || error)
+  );
+
+const withDbRetry = async (label, fn, retries = 3) => {
+  let lastError;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      if (!isTransientDbError(error) || attempt === retries) throw error;
+      console.warn(
+        `⚠️ ${label} failed (attempt ${attempt}/${retries}): ${error.message}`
+      );
+      try {
+        await prisma.$disconnect();
+      } catch {
+        /* ignore */
+      }
+      await connectWithRetry(3, 1000);
+    }
+  }
+  throw lastError;
 };
 
 export const syncMyScheme = async () => {
@@ -190,6 +254,9 @@ export const syncMyScheme = async () => {
       ministry: true,
       tags: true,
       schemeFor: true,
+      eligibilityRules: true,
+      eligibilityStatus: true,
+      eligibilityModelVersion: true,
     },
   });
 
@@ -197,14 +264,24 @@ export const syncMyScheme = async () => {
 
   const createBatch = [];
   const updateBatch = [];
-  const invalidatedEligibilityIds = [];
+  let invalidatedRules = 0;
+  let heuristicRulesWritten = 0;
+  const touchedIds = new Set();
 
   for (const scheme of enrichedSchemes) {
-    const { _semanticDebug, ...dbScheme } = scheme;
+    const dbScheme = { ...scheme };
     dbScheme.category = toLabel(dbScheme.category);
     const existing = existingMap.get(dbScheme.externalId);
     if (!existing) {
-      createBatch.push({ ...dbScheme, version: 1, lastSyncedAt: new Date(), isActive: true });
+      const heuristic = buildHeuristicEligibility(dbScheme.eligibility);
+      if (heuristic) heuristicRulesWritten++;
+      createBatch.push({
+        ...dbScheme,
+        ...(heuristic || {}),
+        version: 1,
+        lastSyncedAt: new Date(),
+        isActive: true,
+      });
     } else if (existing.checksum !== dbScheme.checksum || !existing.isActive) {
       const staleEmbeddings = {};
       if (buildDescriptionEmbeddingText(existing) !== buildDescriptionEmbeddingText(dbScheme)) {
@@ -213,27 +290,64 @@ export const syncMyScheme = async () => {
       if (buildEligibilityEmbeddingText(existing) !== buildEligibilityEmbeddingText(dbScheme)) {
         staleEmbeddings.eligibilityEmbedding = [];
       }
-      // Only an eligibility text change invalidates Groq rules. Changes to
-      // description, images, or other fields keep the persisted rules.
+      // Only an eligibility text change invalidates persisted rules. Groq rules
+      // are reset for re-extraction; rows on the regex tier are simply recomputed
+      // from the new text so filtering keeps working without waiting on Groq.
+      let eligibilityUpdate = {};
       if (eligibilitySourceChanged(existing.eligibility, dbScheme.eligibility)) {
-        invalidatedEligibilityIds.push(existing.id);
+        const existingIsGroq =
+          typeof existing.eligibilityModelVersion === "string" &&
+          existing.eligibilityModelVersion.startsWith("groq:");
+        if (existingIsGroq) {
+          eligibilityUpdate = resetEligibilityFields();
+          invalidatedRules++;
+        } else {
+          const heuristic = buildHeuristicEligibility(dbScheme.eligibility);
+          if (heuristic) {
+            eligibilityUpdate = heuristic;
+            heuristicRulesWritten++;
+          } else if (existing.eligibilityRules || existing.eligibilityStatus === "success") {
+            eligibilityUpdate = resetEligibilityFields();
+            invalidatedRules++;
+          }
+        }
       }
       updateBatch.push({
         id: existing.id,
         data: {
           ...dbScheme,
           ...staleEmbeddings,
+          ...eligibilityUpdate,
           version: existing.version + 1,
           lastSyncedAt: new Date(),
           isActive: true,
         },
       });
+      touchedIds.add(existing.id);
     }
+  }
+
+  // Backfill rows that never got rules (older ingests, failed Groq runs) using
+  // the regex tier. Unchanged scheme rows are not otherwise updated, so this is
+  // the only place they can pick up deterministic rules.
+  for (const existing of existingSchemes) {
+    if (touchedIds.has(existing.id)) continue;
+    if (!slugMap.has(existing.externalId)) continue; // not present in this sync
+    if (existing.eligibilityRules || existing.eligibilityStatus === "success") continue;
+    const heuristic = buildHeuristicEligibility(existing.eligibility);
+    if (!heuristic) continue;
+    updateBatch.push({ id: existing.id, data: heuristic });
+    heuristicRulesWritten++;
   }
 
   if (createBatch.length) {
     for (let i = 0; i < createBatch.length; i += 500) {
-      await prisma.scheme.createMany({ data: createBatch.slice(i, i + 500), skipDuplicates: true });
+      await withDbRetry("createMany", () =>
+        prisma.scheme.createMany({
+          data: createBatch.slice(i, i + 500),
+          skipDuplicates: true,
+        })
+      );
     }
   }
 
@@ -242,56 +356,64 @@ export const syncMyScheme = async () => {
     const UPDATE_CONCURRENCY = 3;
     for (let i = 0; i < updateBatch.length; i += UPDATE_CONCURRENCY) {
       const chunk = updateBatch.slice(i, i + UPDATE_CONCURRENCY);
-      await Promise.all(chunk.map(u => prisma.scheme.update({ where: { id: u.id }, data: u.data })));
+      await withDbRetry("updateChunk", () =>
+        Promise.all(
+          chunk.map((u) => prisma.scheme.update({ where: { id: u.id }, data: u.data }))
+        )
+      );
     }
   }
 
-  // Invalidate only the rule sets whose source text changed. Ingestion never
-  // calls Groq; the next recommendation re-extracts and persists fresh rules.
-  let invalidatedRules = 0;
-  if (invalidatedEligibilityIds.length) {
-    for (let i = 0; i < invalidatedEligibilityIds.length; i += 500) {
-      const chunk = invalidatedEligibilityIds.slice(i, i + 500);
-      const result = await prisma.groqEligibilityRule.deleteMany({
-        where: { schemeId: { in: chunk } },
-      });
-      invalidatedRules += result.count;
-    }
+  // Invalidation happened inline above, only for schemes whose eligibility
+  // text changed. Ingestion never calls Groq; the next recommendation
+  // re-extracts and persists fresh rules. Unchanged schemes keep their rules.
+  if (invalidatedRules) {
     console.log(`♻️ Invalidated ${invalidatedRules} Groq eligibility rule set(s): eligibility text changed`);
+  }
+  if (heuristicRulesWritten) {
+    console.log(`🧩 Wrote ${heuristicRulesWritten} regex eligibility rule set(s) during sync`);
   }
 
   // Stamp every seen scheme, including unchanged records. This gives the
   // deactivation query a complete-sync marker without a huge NOT IN list.
-  await prisma.scheme.updateMany({
-    where: { sourceId: "myscheme", externalId: { in: slugs } },
-    data: { lastSyncedAt: startedAt, isActive: true },
-  });
-  const deactivated = await prisma.scheme.updateMany({
-    where: {
-      sourceId: "myscheme",
-      OR: [{ lastSyncedAt: null }, { lastSyncedAt: { lt: startedAt } }],
-    },
-    data: { isActive: false },
-  });
+  await withDbRetry("stampSeen", () =>
+    prisma.scheme.updateMany({
+      where: { sourceId: "myscheme", externalId: { in: slugs } },
+      data: { lastSyncedAt: startedAt, isActive: true },
+    })
+  );
+  const deactivated = await withDbRetry("deactivateMissing", () =>
+    prisma.scheme.updateMany({
+      where: {
+        sourceId: "myscheme",
+        OR: [{ lastSyncedAt: null }, { lastSyncedAt: { lt: startedAt } }],
+      },
+      data: { isActive: false },
+    })
+  );
 
-  await prisma.schemeSource.upsert({
-    where: { id: "myscheme" },
-    update: { lastSyncAt: new Date() },
-    create: { id: "myscheme", name: "MyScheme Portal", sourceUrl: "https://www.myscheme.gov.in", lastSyncAt: new Date() },
-  });
+  await withDbRetry("upsertSource", () =>
+    prisma.schemeSource.upsert({
+      where: { id: "myscheme" },
+      update: { lastSyncAt: new Date() },
+      create: { id: "myscheme", name: "MyScheme Portal", sourceUrl: "https://www.myscheme.gov.in", lastSyncAt: new Date() },
+    })
+  );
 
-  await prisma.syncJob.update({
-    where: { id: syncJob.id },
-    data: {
-      status: "success",
-      finishedAt: new Date(),
-      recordsRead: searchHits.length,
-      recordsAdded: createBatch.length,
-      recordsUpdated: updateBatch.length,
-    },
-  });
+  await withDbRetry("finishSyncJob", () =>
+    prisma.syncJob.update({
+      where: { id: syncJob.id },
+      data: {
+        status: "success",
+        finishedAt: new Date(),
+        recordsRead: searchHits.length,
+        recordsAdded: createBatch.length,
+        recordsUpdated: updateBatch.length,
+      },
+    })
+  );
 
-  console.log(`🏁 Created: ${createBatch.length} | Updated: ${updateBatch.length} | Deactivated: ${deactivated.count} | Eligibility rules invalidated: ${invalidatedRules}`);
+  console.log(`🏁 Created: ${createBatch.length} | Updated: ${updateBatch.length} | Deactivated: ${deactivated.count} | Eligibility rules invalidated: ${invalidatedRules} | Regex rule sets: ${heuristicRulesWritten}`);
   await prisma.$disconnect();
   return {
     success: true,
@@ -299,6 +421,7 @@ export const syncMyScheme = async () => {
     updated: updateBatch.length,
     deactivated: deactivated.count,
     eligibilityRulesInvalidated: invalidatedRules,
+    heuristicRulesWritten,
   };
   } catch (err) {
     console.error("❌ Sync failed:", err.message);

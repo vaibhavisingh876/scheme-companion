@@ -1,5 +1,5 @@
 import { getExtractor } from "../embeddingModel.js";
-import { cosineSimilarity } from "../../../utils/helpers.js";
+import { cosineSimilarity, normalizeState } from "../../../utils/helpers.js";
 import prisma from "../../../config/prisma.js";
 import { embeddingCache, candidateCache } from "../../../utils/cache.js";
 import { buildQueryText } from "./searchTextBuilder.js";
@@ -34,19 +34,6 @@ const CANDIDATE_SELECT = {
   state: true,
   tags: true,
   externalId: true,
-  gender: true,
-  occupation: true,
-  educationLevel: true,
-  allowedCategories: true,
-  allowedStates: true,
-  allowedGenders: true,
-  allowedOccupations: true,
-  allowedEducationLevels: true,
-  minIncome: true,
-  maxIncome: true,
-  minAge: true,
-  maxAge: true,
-  isFemaleOnly: true,
   isScholarship: true,
   schemeFor: true,
   applicationLink: true,
@@ -67,19 +54,6 @@ const DISPLAY_SELECT = {
   category: true,
   ministry: true,
   state: true,
-  gender: true,
-  occupation: true,
-  educationLevel: true,
-  allowedCategories: true,
-  allowedStates: true,
-  allowedGenders: true,
-  allowedOccupations: true,
-  allowedEducationLevels: true,
-  minIncome: true,
-  maxIncome: true,
-  minAge: true,
-  maxAge: true,
-  isFemaleOnly: true,
   isScholarship: true,
   schemeFor: true,
   applicationLink: true,
@@ -203,6 +177,17 @@ const deduplicateSchemes = (schemes) => {
   });
 };
 
+const ALL_STATE_TOKENS = new Set(["all", "allindia", "any"]);
+
+// A scheme is usable when it is all-India or listed for the user's state.
+// Filtering must happen BEFORE retrieval so out-of-state schemes do not
+// consume the fixed-size candidate pool.
+const stateAllowed = (schemeState, userState) => {
+  if (!userState || userState === "unknown") return true;
+  const state = normalizeState(schemeState) || "all";
+  return ALL_STATE_TOKENS.has(state) || state === userState;
+};
+
 const INTENT_EVIDENCE = {
   "startup-funding": /\b(?:start[\s-]?ups?|incubat(?:or|ion)|seed fund(?:ing)?|venture capital|accelerator|angel investor|dpiit recognition|founders?)\b/i,
 };
@@ -281,16 +266,25 @@ const filterForStudyAbroad = (schemes, profile, rawMessage) => {
     /\b(?:doctoral|doctorate|ph\.?d\.?|doctoral\s+fellowship)\b/i;
   const disabilityTarget =
     /\b(?:students?|persons?|people)\s+with\s+disabilit(?:y|ies)\b|\bspecially[- ]abled\b|\bdivyang\b/i;
-  const text = (scheme) => getSchemeSearchText(scheme);
+
+  // Only drop a stage-specific programme when the request is clearly for a
+  // different stage. A "graduation" request must keep undergraduate schemes.
+  const asksPostgraduate =
+    /\b(?:post\s*graduate|postgraduate|post graduation|master'?s?|m\.?tech|mba|m\.?sc|m\.?a\.?|m\.?com|ph\.?d|doctoral|doctorate)\b/i.test(rawMessage);
+  const asksDoctoral =
+    /\b(?:ph\.?d|doctoral|doctorate)\b/i.test(rawMessage);
 
   // An explicit overseas-study request should never be padded with domestic
-  // schemes. MTech/Master's applicants also should not get UG-only or PhD-only
-  // programmes in the list.
+  // schemes. Stage mismatches are removed only when the user named that stage.
   return schemes.filter((scheme) => {
-    const searchable = text(scheme);
+    // Judge overseas relevance from the scheme's own name/tags/eligibility.
+    // Benefits/description often mention foreign seminars or delegates and
+    // create false positives.
+    const searchable = `${scheme.name || ""} ${(scheme.tags || []).join(" ")} ${scheme.eligibility || ""}`;
     if (!overseasEvidence.test(searchable)) return false;
-    if (undergraduateOnly.test(`${scheme.name || ""} ${(scheme.tags || []).join(" ")} ${scheme.eligibility || ""}`)) return false;
-    if (doctoralOnly.test(`${scheme.name || ""} ${(scheme.tags || []).join(" ")}`)) return false;
+    if (/\b(?:seminars?|symposi\w*|conferences?|workshops?)\b/i.test(scheme.name || "")) return false;
+    if (asksPostgraduate && undergraduateOnly.test(`${scheme.name || ""} ${(scheme.tags || []).join(" ")} ${scheme.eligibility || ""}`)) return false;
+    if (!asksDoctoral && doctoralOnly.test(`${scheme.name || ""} ${(scheme.tags || []).join(" ")}`)) return false;
     if (disabilityTarget.test(`${scheme.name || ""} ${(scheme.tags || []).join(" ")}`) && !/\bdisabilit|specially[- ]abled|divyang\b/i.test(rawMessage)) return false;
     return true;
   });
@@ -326,18 +320,19 @@ const filterForWidowSupport = (schemes, profile, rawMessage) => {
   });
 };
 
-const detectLoanPurposes = (rawMessage) => {
+const detectLoanPurposes = (rawMessage, profile = {}) => {
   const text = rawMessage.toLowerCase();
-  const asksForLoan = /\b(?:loan|credit|udhaar)\b/.test(text);
+  const asksForLoan =
+    /\b(?:loan|credit|udhaar)\b/.test(text) ||
+    (Array.isArray(profile.supportTypes) && profile.supportTypes.includes("education_loan"));
   if (!asksForLoan) return [];
 
-  const mentionsChildren = /\b(?:children?|kids?|b(?:a)?ch(?:ch)?o?n?\w*|bcho|bache)\b/.test(text);
-  const mentionsEducation = /\b(?:education|school|college|stud(?:y|ies)|padhai)\b/.test(text);
+  const mentionsEducation = /\b(?:education|school|college|stud(?:y|ies)|padhai|tuition|fees?)\b/.test(text);
   const mentionsHome = /\b(?:ghar|house|home|makaan|housing)\b/.test(text);
   const mentionsConstruction = /\b(?:construction|build|building|ban(?:a|an|wa)|repair)\w*\b/.test(text);
 
   const purposes = [];
-  if (mentionsChildren && mentionsEducation) purposes.push("education");
+  if (mentionsEducation) purposes.push("education");
   if (mentionsHome && mentionsConstruction) purposes.push("housing");
   return purposes;
 };
@@ -412,15 +407,20 @@ const vectorSearchRank = (candidates, queryEmbedding, topK) => {
  * Degrades gracefully — if keyword search fails it returns [], and fusion
  * becomes vector-only, so retrieval never hard-fails the request.
  */
-const hybridRetrieve = async (allCandidates, queryEmbedding, keywordText) => {
-  const keywordPromise = keywordSearch(keywordText, KEYWORD_TOP_K);
-  const vectorRanked = vectorSearchRank(allCandidates, queryEmbedding, VECTOR_TOP_K);
-  const keywordRanked = await keywordPromise;
+const hybridRetrieve = async (allCandidates, queryEmbedding, keywordText, userState) => {
+  const inScope = (scheme) => stateAllowed(scheme?.state, userState);
+  const scopedCandidates = allCandidates.filter(inScope);
+  const byId = new Map(allCandidates.map((s) => [s.id, s]));
+
+  const keywordPromise = keywordSearch(keywordText, KEYWORD_TOP_K, userState);
+  const vectorRanked = vectorSearchRank(scopedCandidates, queryEmbedding, VECTOR_TOP_K);
+  const keywordRanked = (await keywordPromise).filter((row) => {
+    const scheme = byId.get(row.id);
+    return !scheme || inScope(scheme);
+  });
 
   const fused = reciprocalRankFusion([vectorRanked, keywordRanked]);
   const poolIds = fused.slice(0, CANDIDATE_POOL).map((f) => f.id);
-
-  const byId = new Map(allCandidates.map((s) => [s.id, s]));
 
   // Keyword search hits the live DB, so it can surface schemes added since
   // this process loaded its in-memory candidate catalogue. Backfill those ids.
@@ -431,7 +431,9 @@ const hybridRetrieve = async (allCandidates, queryEmbedding, keywordText) => {
         where: { id: { in: missingIds } },
         select: CANDIDATE_SELECT,
       });
-      rows.forEach((r) => byId.set(r.id, r));
+      rows.forEach((r) => {
+        if (inScope(r)) byId.set(r.id, r);
+      });
     } catch (err) {
       console.warn("[hybrid] backfill of keyword-only candidates failed:", err.message);
     }
@@ -442,7 +444,7 @@ const hybridRetrieve = async (allCandidates, queryEmbedding, keywordText) => {
   for (const f of fused) {
     if (schemes.length >= CANDIDATE_POOL) break;
     const scheme = byId.get(f.id);
-    if (!scheme) continue;
+    if (!scheme || !inScope(scheme)) continue;
     schemes.push(scheme);
     rrfById.set(f.id, f.rrfScore);
   }
@@ -496,9 +498,59 @@ export const recommendSchemes = async (message) => {
 
   // Keyword search targets the official-vocabulary paraphrase plus the raw
   // message; comma-separated phrases become OR clauses for recall.
-  const keywordText = [profile.searchQuery, trimmed].filter(Boolean).join(", ");
+  const mentionsEducation =
+    /\b(?:education|school|college|university|stud(?:y|ies)|tuition|fees?|graduation|graduate|degree|diploma|scholarship)\b/i.test(trimmed) ||
+    (profile.educationLevel && profile.educationLevel !== "unknown");
+  const isSchoolLevel =
+    profile.educationLevel === "school" ||
+    /\b(?:class\s*(?:[6-9]|1[0-2])|[6-9]th|1[0-2]th|10th|12th|matric|secondary|higher secondary)\b/i.test(trimmed);
+  const isHigherEducation =
+    profile.educationLevel === "higher_education" ||
+    /\b(?:graduation|graduate|college|university|degree|bachelor|master|b\.?tech|m\.?tech|mba|ph\.?d|diploma)\b/i.test(trimmed);
+  const asksAbroad =
+    /\b(?:abroad|overseas|outside\s+india|foreign\s+(?:university|study|education))\b/i.test(trimmed);
+  const asksLoan =
+    /\b(?:loan|credit|finance|udhaar)\b/i.test(trimmed) ||
+    (Array.isArray(profile.supportTypes) && profile.supportTypes.includes("education_loan"));
+  const educationSearchTerms = [];
+  if (mentionsEducation) {
+    if (isSchoolLevel) {
+      educationSearchTerms.push(
+        "school education financial assistance, Class 11 and 12 scholarship, tuition fee support, student aid"
+      );
+    }
+    if (isHigherEducation) {
+      educationSearchTerms.push(
+        "higher education scholarship, college and university financial assistance, graduation scholarship, tuition fee support"
+      );
+    }
+  }
+  const abroadSearchTerms = asksAbroad
+    ? "study abroad scholarship, overseas education financial assistance, foreign university scholarship, overseas education loan"
+    : "";
+  const loanSearchTerms = asksLoan && mentionsEducation
+    ? "education loan, student loan, education loan interest subsidy"
+    : "";
+  const ewsSearchTerms = /\b(?:ews|economically weaker section)\b/i.test(trimmed)
+    ? "Economically Weaker Section EWS education support"
+    : "";
+  const singleGirlChildTerms = /\b(?:only|single)\s+girl\s+child\b/i.test(trimmed)
+    ? "single girl child scholarship, only girl child education assistance"
+    : "";
+  const keywordText = [
+    profile.searchQuery,
+    trimmed,
+    abroadSearchTerms,
+    ...educationSearchTerms,
+    loanSearchTerms,
+    ewsSearchTerms,
+    singleGirlChildTerms,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const userState = normalizeState(profile.state);
   const retrieval = await metrics.time("hybridRetrieval", () =>
-    hybridRetrieve(allCandidates, queryEmbedding, keywordText)
+    hybridRetrieve(allCandidates, queryEmbedding, keywordText, userState)
   );
   metrics.count("vectorCandidates", retrieval.counts.vector);
   metrics.count("keywordCandidates", retrieval.counts.keyword);
@@ -508,11 +560,22 @@ export const recommendSchemes = async (message) => {
   // 4. Rerank only the top RERANK_INPUT (50) fused candidates. The RRF tail is
   //    intentionally dropped: it did not survive reranking, and appending it
   //    would reintroduce weakly-relevant schemes.
-  const rerankInput = retrieval.schemes.slice(0, RERANK_INPUT).map((scheme, index) => ({
+  // Remove high-confidence mismatches from the full fused pool before the
+  // fixed-size reranker window. Otherwise irrelevant candidates occupy those
+  // 50 slots and valid scholarships never reach reranking.
+  // Target-group mismatches only reduce fit, so they stay in the pool and are
+  // demoted during final ranking instead of consuming nothing at all.
+  const rerankInput = retrieval.schemes
+    .filter((scheme) => {
+      const preliminary = verifySchemeEligibility(scheme, profile, null, trimmed);
+      return preliminary.status !== "no_match";
+    })
+    .slice(0, RERANK_INPUT)
+    .map((scheme, index) => ({
     ...scheme,
     _rrfScore: retrieval.rrfById.get(scheme.id) || 0,
     _retrievalRank: index,
-  }));
+    }));
   const candidateSchemes = (
     await metrics.time("rerank", () => rerank(queryText, rerankInput))
   ).map(({ reranked: _rerankedFlag, _rerankIndex, ...scheme }) => scheme);
@@ -544,16 +607,30 @@ export const recommendSchemes = async (message) => {
   const medicallyRelevantMatches = asksForMedicalTreatment
     ? candidateSchemes.filter(hasMedicalTreatmentEvidence)
     : candidateSchemes;
-  const medicalMatches = cancerSpecificRequest
+  const cancerMatches = cancerSpecificRequest
     ? filterForCancerTreatment(medicallyRelevantMatches)
     : medicallyRelevantMatches;
+  // A cancer request should still surface closely related medical-aid schemes
+  // when the catalogue names the disease in only one or two entries.
+  const medicalMatches =
+    cancerSpecificRequest && cancerMatches.length < 3
+      ? deduplicateSchemes([...cancerMatches, ...medicallyRelevantMatches])
+      : cancerMatches;
   const asksForStudyAbroad =
     profile.primaryIntent === "scholarship" &&
     /\b(?:abroad|overseas|outside\s+india|foreign\s+(?:university|study|education))\b/i.test(trimmed);
   const asksForWidowSupport = profile.primaryIntent === "widow-support";
+  const loanPurposes = detectLoanPurposes(trimmed, profile);
+  const asksForScholarship = profile.primaryIntent === "scholarship" || /\bscholarships?\b/i.test(trimmed);
+  const loanMatches = loanPurposes.length
+    ? candidateSchemes.filter((scheme) => loanPurposes.some((purpose) => matchesLoanPurpose(scheme, purpose)))
+    : [];
 
+  // A study-abroad request should not be padded with domestic schemes, but an
+  // overseas education loan is still a valid answer when no overseas
+  // scholarship survived retrieval.
   if (
-    (asksForStudyAbroad && abroadMatches.length === 0) ||
+    (asksForStudyAbroad && abroadMatches.length === 0 && loanMatches.length === 0) ||
     (asksForWidowSupport && widowMatches.length === 0) ||
     (asksForMedicalTreatment && medicalMatches.length === 0)
   ) {
@@ -569,9 +646,10 @@ export const recommendSchemes = async (message) => {
     : asksForStudyAbroad
     ? abroadMatches
     : medicalMatches;
-  const loanPurposes = detectLoanPurposes(trimmed);
-  const purposeCandidates = loanPurposes.length
-    ? intentCandidates.filter((scheme) => loanPurposes.some((purpose) => matchesLoanPurpose(scheme, purpose)))
+  const purposeCandidates = loanPurposes.includes("education") && asksForScholarship
+    ? [...intentCandidates, ...loanMatches]
+    : loanPurposes.length
+    ? loanMatches
     : intentCandidates;
 
   if (loanPurposes.length && purposeCandidates.length === 0) {
@@ -619,6 +697,7 @@ export const recommendSchemes = async (message) => {
       ...scheme,
       _eligibilityStatus: result.status,
       _eligibilityChecks: result.checks,
+      _recommendationExcluded: result.excludedFromRecommendations,
     };
   });
   metrics.count("verifiedCandidates", verified.length);

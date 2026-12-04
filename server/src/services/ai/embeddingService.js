@@ -108,17 +108,7 @@ const schemeSelect = {
   ministry: true,
   tags: true,
   documentsRequired: true,
-  allowedOccupations: true,
-  allowedCategories: true,
-  allowedEducationLevels: true,
-  allowedGenders: true,
-  allowedStates: true,
-  minAge: true,
-  maxAge: true,
-  minIncome: true,
-  maxIncome: true,
   isScholarship: true,
-  isFemaleOnly: true,
   schemeFor: true,
 };
 

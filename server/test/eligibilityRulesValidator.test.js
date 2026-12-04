@@ -20,16 +20,25 @@ test("accepts rules with explicit source evidence", () => {
   assert.deepEqual(parsed.data.gender, ["female"]);
 });
 
-test("rejects populated fields that lack source evidence", () => {
+test("accepts populated fields without source evidence (evidence is advisory)", () => {
   const parsed = eligibilityRulesSchema.safeParse({
     gender: ["female"],
     sourceEvidence: [],
   });
-  assert.equal(parsed.success, false);
-  assert.match(
-    parsed.error.issues.map((issue) => issue.message).join(" "),
-    /source evidence is required for populated field: gender/
-  );
+  assert.equal(parsed.success, true);
+  assert.deepEqual(parsed.data.gender, ["female"]);
+});
+
+test("string source-evidence entries are coerced instead of rejecting the rule set", () => {
+  const parsed = eligibilityRulesSchema.safeParse({
+    gender: ["female"],
+    sourceEvidence: ["only for women", "women only"],
+  });
+  assert.equal(parsed.success, true);
+  assert.deepEqual(parsed.data.sourceEvidence, [
+    { field: "unknown", text: "only for women" },
+    { field: "unknown", text: "women only" },
+  ]);
 });
 
 test("normalizeRules coerces LLM near-miss field names", () => {

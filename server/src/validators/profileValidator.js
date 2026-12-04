@@ -70,6 +70,28 @@ export const profileSchema = z.object({
 
   income: nullableIncome,
 
+  economicCategory: z.preprocess(
+    sanitizeString,
+    z.enum(["ews", "unknown"]).catch("unknown")
+  ),
+
+  institutionType: z.preprocess(
+    sanitizeString,
+    z.enum([
+      "government",
+      "government-aided",
+      "local-body",
+      "private",
+      "residential",
+      "unknown",
+    ]).catch("unknown")
+  ),
+
+  supportTypes: z.preprocess(
+    (value) => Array.isArray(value) ? value : [],
+    z.array(z.enum(["scholarship", "education_loan", "fee_assistance"])).catch([]).default([])
+  ),
+
   educationLevel: z.preprocess(
     sanitizeString,
     z.enum([
@@ -86,6 +108,11 @@ export const profileSchema = z.object({
       "sc",
       "st",
       "obc",
+      "vjnt",
+      "sbc",
+      "sebc",
+      "nt",
+      "ebc",
       "minority",
       "unknown",
     ]).catch("unknown")

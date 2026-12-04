@@ -2,15 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createEligibilityService } from "../src/services/ai/recommendation/eligibilityService.js";
+import { sourceHashOf } from "../src/services/ai/recommendation/eligibilityHash.js";
+import { MODEL_VERSION } from "../src/services/ai/recommendation/eligibilityLLM.js";
+import { HEURISTIC_MODEL_VERSION } from "../src/services/ai/recommendation/heuristicRules.js";
 
 const quietLogger = { warn() {}, log() {}, error() {} };
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 /**
- * Minimal in-memory stand-in for prisma.groqEligibilityRule. It implements only
- * the methods the eligibility service uses, including Prisma-style
- * `{ increment: n }` updates.
+ * Minimal in-memory stand-in for prisma.scheme. It implements only the methods
+ * the eligibility service uses, including Prisma-style `{ increment: n }`
+ * updates and the `@updatedAt` timestamp.
  */
 const createFakeDb = () => {
   const rows = new Map();
@@ -29,34 +32,25 @@ const createFakeDb = () => {
     return next;
   };
 
-  const groqEligibilityRule = {
+  const scheme = {
     findMany: async ({ where }) => {
       if (failReads) throw new Error("read failure");
-      const ids = where?.schemeId?.in || [];
+      const ids = where?.id?.in || [];
       return ids.filter((id) => rows.has(id)).map((id) => clone(rows.get(id)));
-    },
-    upsert: async ({ where, create, update }) => {
-      if (failWrites) throw new Error("write failure");
-      const schemeId = where.schemeId;
-      if (rows.has(schemeId)) {
-        const next = applyUpdate(rows.get(schemeId), update);
-        rows.set(schemeId, next);
-        return clone(next);
-      }
-      const created = { id: `rule-${schemeId}`, attempts: 0, ...create };
-      rows.set(schemeId, created);
-      return clone(created);
     },
     update: async ({ where, data }) => {
       if (failWrites) throw new Error("write failure");
-      const next = applyUpdate(rows.get(where.schemeId), data);
-      rows.set(where.schemeId, next);
+      const id = where.id;
+      const current = rows.get(id) || { id, eligibilityAttempts: 0 };
+      const next = applyUpdate(current, data);
+      next.updatedAt = new Date();
+      rows.set(id, next);
       return clone(next);
     },
   };
 
   return {
-    db: { groqEligibilityRule },
+    db: { scheme },
     rows,
     failReads: (value) => {
       failReads = value;
@@ -124,9 +118,9 @@ test("scenario A: first extraction persists rules and is usable immediately", as
   assert.equal(result.stats.onDemandExtracted, 1);
   assert.deepEqual(result.rules.get("scheme-1").gender, ["female"]);
   assert.equal(fake.rows.size, 1);
-  assert.equal(fake.rows.get("scheme-1").status, "success");
-  assert.equal(fake.rows.get("scheme-1").schemeId, "scheme-1");
-  assert.match(fake.rows.get("scheme-1").sourceHash, /^[a-f0-9]{32}$/);
+  assert.equal(fake.rows.get("scheme-1").eligibilityStatus, "success");
+  assert.equal(fake.rows.get("scheme-1").id, "scheme-1");
+  assert.match(fake.rows.get("scheme-1").eligibilitySourceHash, /^[a-f0-9]{32}$/);
 });
 
 test("scenario B: repeated users reuse the stored rules without another Groq call", async () => {
@@ -148,7 +142,7 @@ test("scenario C: changed eligibility text is stale and re-extracted", async () 
   const { service, fake, llm } = buildService();
 
   await service.ensureEligibilityRules([entry("scheme-1", "Only women may apply.")]);
-  const oldHash = fake.rows.get("scheme-1").sourceHash;
+  const oldHash = fake.rows.get("scheme-1").eligibilitySourceHash;
 
   const result = await service.ensureEligibilityRules([
     entry("scheme-1", "Only married women may apply."),
@@ -157,7 +151,7 @@ test("scenario C: changed eligibility text is stale and re-extracted", async () 
   assert.equal(llm.calls.length, 2);
   assert.equal(result.stats.reused, 0);
   assert.equal(result.stats.missing, 1);
-  assert.notEqual(fake.rows.get("scheme-1").sourceHash, oldHash);
+  assert.notEqual(fake.rows.get("scheme-1").eligibilitySourceHash, oldHash);
 });
 
 test("scenario D: unrelated changes keep the stored rules", async () => {
@@ -177,12 +171,12 @@ test("scenario F: failed extraction persists attempts and stops after maxAttempt
 
   const first = await service.extractAndStore([entry("scheme-1", "Only women.")]);
   assert.equal(first.stats.failed, 1);
-  assert.equal(fake.rows.get("scheme-1").status, "failed");
-  assert.equal(fake.rows.get("scheme-1").attempts, 1);
+  assert.equal(fake.rows.get("scheme-1").eligibilityStatus, "failed");
+  assert.equal(fake.rows.get("scheme-1").eligibilityAttempts, 1);
 
   const second = await service.extractAndStore([entry("scheme-1", "Only women.")]);
   assert.equal(second.stats.failed, 1);
-  assert.equal(fake.rows.get("scheme-1").attempts, 2);
+  assert.equal(fake.rows.get("scheme-1").eligibilityAttempts, 2);
 
   const callsBeforeRead = llm.calls.length;
   const stored = await service.getStoredEligibilityRules([
@@ -228,8 +222,8 @@ test("invalid model output is recorded as a failed attempt", async () => {
 
   const result = await service.extractAndStore([entry("scheme-1", "Only women.")]);
   assert.equal(result.stats.failed, 1);
-  assert.equal(fake.rows.get("scheme-1").status, "failed");
-  assert.match(fake.rows.get("scheme-1").lastError, /no valid rules/);
+  assert.equal(fake.rows.get("scheme-1").eligibilityStatus, "failed");
+  assert.match(fake.rows.get("scheme-1").eligibilityLastError, /no valid rules/);
 });
 
 test("scenario G: concurrent extraction coalesces on the in-flight scheme", async () => {
@@ -327,14 +321,121 @@ test("on-demand timeout leaves the scheme unknown for the background queue", asy
   assert.equal(result.stats.enqueued, 1);
 });
 
-test("GroqEligibilityRules declares a cascading FK to Scheme", async () => {
+test("rules stored under the pre-schema model version are reused", async () => {
+  const { service, fake, llm } = buildService();
+  fake.rows.set("scheme-1", {
+    id: "scheme-1",
+    eligibilityRules: validRules,
+    eligibilitySourceHash: sourceHashOf("Only women may apply."),
+    eligibilityStatus: "success",
+    eligibilityAttempts: 0,
+    eligibilityModelVersion: MODEL_VERSION,
+    updatedAt: new Date("2025-12-01T00:00:00Z"),
+  });
+
+  const result = await service.ensureEligibilityRules([
+    entry("scheme-1", "Only women may apply."),
+  ]);
+
+  assert.equal(llm.calls.length, 0);
+  assert.equal(result.stats.reused, 1);
+  assert.equal(result.stats.reusedPreviousVersion, 1);
+  assert.deepEqual(result.rules.get("scheme-1").gender, ["female"]);
+});
+
+test("regex rules written during sync are reused without a Groq call", async () => {
+  const { service, fake, llm } = buildService();
+  fake.rows.set("scheme-1", {
+    id: "scheme-1",
+    eligibilityRules: validRules,
+    eligibilitySourceHash: sourceHashOf("Only women may apply."),
+    eligibilityStatus: "success",
+    eligibilityAttempts: 0,
+    eligibilityModelVersion: HEURISTIC_MODEL_VERSION,
+    updatedAt: new Date("2026-01-01T00:00:00Z"),
+  });
+
+  const result = await service.ensureEligibilityRules([
+    entry("scheme-1", "Only women may apply."),
+  ]);
+
+  assert.equal(llm.calls.length, 0);
+  assert.equal(result.stats.reused, 1);
+  assert.equal(result.stats.reusedHeuristic, 1);
+  assert.equal(result.stats.reusedPreviousVersion, 0);
+  assert.deepEqual(result.rules.get("scheme-1").gender, ["female"]);
+});
+
+test("rules stored by a different model are re-extracted", async () => {
+  const { service, fake, llm } = buildService();
+  fake.rows.set("scheme-1", {
+    id: "scheme-1",
+    eligibilityRules: validRules,
+    eligibilitySourceHash: sourceHashOf("Only women may apply."),
+    eligibilityStatus: "success",
+    eligibilityAttempts: 0,
+    eligibilityModelVersion: "groq:some-other-model",
+    updatedAt: new Date("2025-12-01T00:00:00Z"),
+  });
+
+  const result = await service.ensureEligibilityRules([
+    entry("scheme-1", "Only women may apply."),
+  ]);
+
+  assert.equal(llm.calls.length, 1);
+  assert.equal(result.stats.reused, 0);
+  assert.equal(result.stats.onDemandExtracted, 1);
+});
+
+test("daily token limit stops extraction without recording failures", async () => {
+  const dailyLimit = Object.assign(
+    new Error(
+      "429 Rate limit reached for model on tokens per day (TPD): Limit 200000, Used 198805"
+    ),
+    { status: 429 }
+  );
+  const fake = createFakeDb();
+  const service = createEligibilityService({
+    db: fake.db,
+    requestRules: async () => {
+      throw dailyLimit;
+    },
+    minCallIntervalMs: 0,
+    onDemandMinIntervalMs: 0,
+    onDemandLimit: 1,
+    onDemandTimeoutMs: 200,
+    logger: quietLogger,
+  });
+
+  await assert.rejects(
+    () => service.extractAndStore([entry("scheme-1", "Only women.")]),
+    /tokens per day/
+  );
+  // Quota exhaustion is not an extraction failure.
+  assert.equal(fake.rows.size, 0);
+
+  const after = await service.ensureEligibilityRules([entry("scheme-2", "Only women.")]);
+  assert.equal(after.stats.onDemandRequested, 0);
+  assert.equal(after.stats.enqueued, 1);
+});
+
+test("Scheme stores consolidated eligibility rules and the legacy model is gone", async () => {
   const schema = await readFile(
     new URL("../prisma/schema.prisma", import.meta.url),
     "utf8"
   );
-  const model = schema.slice(schema.indexOf("model GroqEligibilityRule"));
-  assert.match(model, /schemeId\s+String\s+@unique/);
-  assert.match(model, /references:\s*\[id\][^)]*onDelete:\s*Cascade/);
-  const scheme = schema.slice(schema.indexOf("model Scheme "), schema.indexOf("model GroqEligibilityRule"));
-  assert.match(scheme, /groqEligibility\s+GroqEligibilityRule\?/);
+  const scheme = schema.slice(
+    schema.indexOf("model Scheme "),
+    schema.indexOf("model SchemeSource")
+  );
+  assert.match(scheme, /eligibilityRules\s+Json\?/);
+  assert.match(scheme, /eligibilitySourceHash\s+String\?/);
+  assert.match(scheme, /eligibilityStatus\s+String\s+@default\("pending"\)/);
+  assert.match(scheme, /eligibilityModelVersion\s+String\?/);
+  assert.match(scheme, /eligibilityAttempts\s+Int\s+@default\(0\)/);
+  assert.match(scheme, /eligibilityLastError\s+String\?/);
+  assert.match(scheme, /eligibilityExtractedAt\s+DateTime\?/);
+  assert.match(scheme, /eligibilityLastAttemptAt\s+DateTime\?/);
+  assert.doesNotMatch(scheme, /allowedStates|allowedCategories|allowedGenders/);
+  assert.doesNotMatch(schema, /model GroqEligibilityRule/);
 });

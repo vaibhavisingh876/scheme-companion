@@ -9,6 +9,7 @@
     "sync": "node src/ingestion/runSync.js",
     "setup:hybrid": "node src/scripts/setupHybridSchema.js",
     "warm:eligibility": "node src/scripts/warmEligibility.js",
+    "backfill:embeddings": "node src/scripts/backfillEmbeddings.js",
     "postinstall": "prisma generate",
     "test": "node --test \"test/*.test.js\""
   },

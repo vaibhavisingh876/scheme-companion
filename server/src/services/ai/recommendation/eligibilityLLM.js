@@ -23,13 +23,14 @@ rules fields:
 - minAnnualIncome: number|null   (INR per year; 1 lakh = 100000)
 - maxAnnualIncome: number|null
 - state: [state names lowercase] | null   (null if all-India or not stated)
-- casteCategory: ["general"|"sc"|"st"|"obc"|"minority"] | null
+- casteCategory: [specific categories explicitly named in the source, e.g. "general","sc","st","obc","ews","vjnt","sbc","sebc","nt","ebc","minority"] | null
 - occupation: [e.g. "student","farmer","worker"] | null
-- educationLevel: [e.g. "10th","12th","undergraduate","postgraduate"] | null
+- educationLevel: [e.g. "school","class 11","class 12","higher secondary","undergraduate","postgraduate"] | null
+- schoolType: ["government","government-aided","local-body","private","residential"] | null; extract only explicit restrictions on the applicant's school
 - maritalStatus: [e.g. "widowed","married","unmarried"] | null
-- residency: [e.g. "rural","urban"] | null
+- residency: [e.g. "rural","urban","resident in a North-Eastern state"] | null; treat an explicit regional-residency requirement as a residency rule
 - unknownCriteria: [short strings] for eligibility conditions that cannot be reduced to the fields above (e.g. "resident for at least 5 years", "must not have availed benefit earlier"). Empty array if none.
-- sourceEvidence: [{"field","text"}] quoting the exact source phrase that supports each populated field.
+- sourceEvidence: [{"field","text"}] quoting the exact source phrase that supports each populated field. The field must exactly match one of: age, gender, minAnnualIncome, maxAnnualIncome, state, casteCategory, occupation, educationLevel, schoolType, maritalStatus, residency, unknownCriteria.
 
 Hard rules:
 - Populate a field ONLY when the text supports it. Vague/empty text yields mostly nulls.
@@ -150,8 +151,37 @@ export const parseRulesResponse = (raw, logger = console) => {
   return byIndex;
 };
 
+const isRequestTooLarge = (error) => {
+  const message = String(error?.message || error);
+  return error?.status === 413 ||
+    /request too large|prompt.{0,30}too (?:large|long)|context_length_exceeded/i.test(message) ||
+    (/requested\s+\d+/i.test(message) && /tokens per minute|\btpm\b/i.test(message));
+};
+
+const isInvalidJsonGeneration = (error) =>
+  /json_validate_failed|failed to validate json/i.test(String(error?.message || error));
+
 const isRateLimit = (error) =>
-  error?.status === 429 || /rate_limit|429/i.test(String(error?.message));
+  error?.status === 429 ||
+  (error?.status !== 413 && /rate_limit|429/i.test(String(error?.message || error)));
+
+// A daily (TPD) cap cannot recover within the request window, so retrying just
+// burns wall-clock time and quota accounting. Callers should pause and resume
+// later; per-minute caps still use the normal 429 backoff.
+export const isDailyLimitError = (error) => {
+  const message = [
+    error?.message,
+    error?.error?.message,
+    error?.error?.code,
+    String(error || ""),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    /rate[_ ]?limit|limit reached/i.test(message) &&
+    /\btokens?\s+per\s+day\b|\bTPD\b|tokens per day/i.test(message)
+  );
+};
 
 /**
  * Creates an isolated extraction client. Tests can pass a fake `client` with
@@ -193,8 +223,11 @@ export const createEligibilityLLM = ({
           lastCallAt = Date.now();
           return response;
         } catch (error) {
-          lastCallAt = Date.now();
+          // An over-sized prompt is rejected before inference and should not
+          // force the smaller retry batches to wait for the normal call gap.
+          if (!isRequestTooLarge(error)) lastCallAt = Date.now();
           if (isAbortError(error, signal)) throw toAbortError(signal);
+          if (isDailyLimitError(error)) throw error;
           if (isRateLimit(error) && attempt < max429Retries) {
             const retryIn = /in (\d+(?:\.\d+)?)s/i.exec(String(error?.message));
             const delayMs = (retryIn ? Number(retryIn[1]) : 15) * 1000 + 1000;
@@ -212,7 +245,7 @@ export const createEligibilityLLM = ({
     return raceWithAbort(queue(task), signal);
   };
 
-  const requestRules = async (texts, options = {}) => {
+  const requestBatch = async (texts, options = {}, baseIndex = 0) => {
     const body = {
       model,
       temperature: 0,
@@ -222,25 +255,73 @@ export const createEligibilityLLM = ({
         {
           role: "user",
           content: JSON.stringify(
-            (texts || []).map((text, index) => ({ index, eligibilityText: text }))
+            texts.map((text, index) => ({ index, eligibilityText: text }))
           ),
         },
       ],
     };
 
-    const response = await callModel(body, options);
-    const raw = response?.choices?.[0]?.message?.content || "{}";
-    const byIndex = parseRulesResponse(raw, logger);
-    let usage = Number(response?.usage?.total_tokens || 0);
-    let calls = 1;
+    try {
+      const response = await callModel(body, options);
+      const raw = response?.choices?.[0]?.message?.content || "{}";
+      const localRules = parseRulesResponse(raw, logger);
+      const byIndex = new Map([...localRules].map(([index, value]) => [index + baseIndex, value]));
+      return {
+        byIndex,
+        oversized: new Set(),
+        invalidOutput: new Set(),
+        usage: Number(response?.usage?.total_tokens || 0),
+        calls: 1,
+      };
+    } catch (error) {
+      if (isAbortError(error, options.signal)) throw error;
+      const oversizedRequest = isRequestTooLarge(error);
+      const invalidGeneration = isInvalidJsonGeneration(error);
+      if (!oversizedRequest && !invalidGeneration) throw error;
+
+      if (texts.length === 1) {
+        logger.warn(oversizedRequest
+          ? "[eligibility] one scheme's eligibility text exceeds the model request limit; leaving it unknown"
+          : "[eligibility] model returned invalid JSON for one scheme; leaving it unknown");
+        return {
+          byIndex: new Map(),
+          oversized: oversizedRequest ? new Set([baseIndex]) : new Set(),
+          invalidOutput: invalidGeneration ? new Set([baseIndex]) : new Set(),
+          usage: 0,
+          calls: 1,
+        };
+      }
+
+      const splitAt = Math.ceil(texts.length / 2);
+      logger.warn(`[eligibility] ${oversizedRequest ? "request exceeded the model token limit" : "model returned invalid JSON"}; splitting ${texts.length} schemes into smaller batches`);
+      const left = await requestBatch(texts.slice(0, splitAt), options, baseIndex);
+      const right = await requestBatch(texts.slice(splitAt), options, baseIndex + splitAt);
+      return {
+        byIndex: new Map([...left.byIndex, ...right.byIndex]),
+        oversized: new Set([...left.oversized, ...right.oversized]),
+        invalidOutput: new Set([...left.invalidOutput, ...right.invalidOutput]),
+        usage: left.usage + right.usage,
+        calls: left.calls + right.calls + 1,
+      };
+    }
+  };
+
+  const requestRules = async (texts, options = {}) => {
+    const inputTexts = texts || [];
+    const initial = await requestBatch(inputTexts, options);
+    const byIndex = initial.byIndex;
+    let usage = initial.usage;
+    let calls = initial.calls;
 
     // Recover indices the model omitted with a single-scheme call. On-demand
     // extraction disables this to stay inside its request budget.
     if (options.recoverMissing !== false) {
-      for (let i = 0; i < (texts || []).length; i++) {
+      for (let i = 0; i < inputTexts.length; i++) {
         if (byIndex.has(i)) continue;
+        if (initial.oversized.has(i)) continue;
+        if (initial.invalidOutput.has(i)) continue;
         try {
-          const single = await requestRules([texts[i]], {
+          const single = await requestRules([inputTexts[i]], {
             ...options,
             recoverMissing: false,
           });
@@ -249,7 +330,7 @@ export const createEligibilityLLM = ({
           usage += single.usage;
           calls += single.calls;
         } catch (error) {
-          if (isAbortError(error, options.signal)) throw error;
+          if (isAbortError(error, options.signal) || isDailyLimitError(error)) throw error;
           // Leave the index unresolved; the caller records a failed attempt.
         }
       }

@@ -49,6 +49,7 @@ export const eligibilityRulesSchema = z.object({
   casteCategory: stringArray, // general | sc | st | obc | minority
   occupation: stringArray,
   educationLevel: stringArray,
+  schoolType: stringArray,
   maritalStatus: stringArray, // e.g. ["widowed"]
   residency: stringArray, // e.g. ["rural"], ["urban"]
   // Criteria mentioned in the text that are not machine-checkable against the
@@ -58,10 +59,18 @@ export const eligibilityRulesSchema = z.object({
     (v) => (Array.isArray(v) ? v.map((x) => String(x)).filter(Boolean) : []),
     z.array(z.string()).default([])
   ),
-  // Source-grounded evidence per populated field — supports explainability and
-  // guards against hallucinated rules.
+  // Source-grounded evidence per populated field — supports explainability.
+  // Advisory only: a missing quote must not discard an otherwise valid rule
+  // set, otherwise one sloppy model response stalls extraction for a scheme.
   sourceEvidence: z.preprocess(
-    (v) => (Array.isArray(v) ? v : []),
+    (v) =>
+      Array.isArray(v)
+        ? v
+            .map((item) =>
+              typeof item === "string" ? { field: "unknown", text: item } : item
+            )
+            .filter((item) => item && typeof item === "object")
+        : [],
     z
       .array(
         z.object({
@@ -71,35 +80,6 @@ export const eligibilityRulesSchema = z.object({
       )
       .default([])
   ),
-}).superRefine((rules, ctx) => {
-  const evidenceFields = new Set(
-    rules.sourceEvidence
-      .map((item) => String(item.field || "").replace(/[^a-z]/gi, "").toLowerCase())
-      .filter(Boolean)
-  );
-  const populated = [
-    ["age", ["agemin", "agemax"], rules.age && (rules.age.min != null || rules.age.max != null)],
-    ["gender", ["genders", "sex"], Array.isArray(rules.gender) && rules.gender.length > 0],
-    ["minAnnualIncome", ["minincome", "minfamilyincome", "minannualincome", "income"], rules.minAnnualIncome != null],
-    ["maxAnnualIncome", ["maxincome", "maxfamilyincome", "incomeceiling", "maxannualincome", "income"], rules.maxAnnualIncome != null],
-    ["state", ["states", "region", "applicablestates"], Array.isArray(rules.state) && rules.state.length > 0],
-    ["casteCategory", ["caste", "category", "categories", "socialcategory"], Array.isArray(rules.casteCategory) && rules.casteCategory.length > 0],
-    ["occupation", ["occupations", "targetoccupation"], Array.isArray(rules.occupation) && rules.occupation.length > 0],
-    ["educationLevel", ["education", "educationlevels"], Array.isArray(rules.educationLevel) && rules.educationLevel.length > 0],
-    ["maritalStatus", ["marital"], Array.isArray(rules.maritalStatus) && rules.maritalStatus.length > 0],
-    ["residency", ["residence", "area", "residentialtype"], Array.isArray(rules.residency) && rules.residency.length > 0],
-    ["unknownCriteria", ["othercriteria"], rules.unknownCriteria.length > 0],
-  ];
-  for (const [field, aliases, hasValue] of populated) {
-    const acceptedFields = [field, ...aliases].map((name) => name.replace(/[^a-z]/gi, "").toLowerCase());
-    if (hasValue && !acceptedFields.some((name) => evidenceFields.has(name))) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["sourceEvidence"],
-        message: `source evidence is required for populated field: ${field}`,
-      });
-    }
-  }
 });
 
 
@@ -143,6 +123,7 @@ export const normalizeRules = (raw) => {
     casteCategory: firstDefined(r.casteCategory, r.caste_category, r.caste, r.category, r.categories, r.socialCategory),
     occupation: firstDefined(r.occupation, r.occupations, r.targetOccupation),
     educationLevel: firstDefined(r.educationLevel, r.education_level, r.education),
+    schoolType: firstDefined(r.schoolType, r.school_type, r.institutionType, r.institution_type),
     maritalStatus: firstDefined(r.maritalStatus, r.marital_status, r.marital),
     residency: firstDefined(r.residency, r.residence, r.area, r.residentialType),
     unknownCriteria: firstDefined(r.unknownCriteria, r.unknown_criteria, r.otherCriteria, []),

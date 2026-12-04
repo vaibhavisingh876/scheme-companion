@@ -4,13 +4,17 @@ import { sourceHashOf } from "./eligibilityHash.js";
 import {
   requestEligibilityRules,
   isAbortError,
+  isDailyLimitError,
   MODEL_VERSION,
 } from "./eligibilityLLM.js";
+import { HEURISTIC_MODEL_VERSION } from "./heuristicRules.js";
 
 const HARD_CAP = 60; // shortlist is at most 50 (rerank stage)
 const BATCH_SIZE = 5;
+const MAX_BATCH_TEXT_CHARS = 12000;
 const ROW_CHUNK = 500;
 const MAX_ATTEMPTS = 2;
+const RULE_SCHEMA_VERSION = "eligibility-rules-v2";
 
 const envInt = (name, fallback) => {
   const value = Number(process.env[name]);
@@ -18,7 +22,10 @@ const envInt = (name, fallback) => {
 };
 
 const DEFAULT_MIN_CALL_INTERVAL_MS = envInt("ELIGIBILITY_MIN_INTERVAL_MS", 20000);
-const DEFAULT_ON_DEMAND_LIMIT = envInt("ELIGIBILITY_ON_DEMAND_BATCH", 5);
+// Keep synchronous extraction to one scheme so the profile-extraction call
+// plus eligibility extraction stays below Groq's per-minute token budget.
+// Remaining schemes are handled by the paced background queue.
+const DEFAULT_ON_DEMAND_LIMIT = envInt("ELIGIBILITY_ON_DEMAND_BATCH", 1);
 const DEFAULT_ON_DEMAND_TIMEOUT_MS = envInt("ELIGIBILITY_ON_DEMAND_TIMEOUT_MS", 8000);
 const DEFAULT_ON_DEMAND_MIN_INTERVAL_MS = envInt("ELIGIBILITY_ON_DEMAND_MIN_INTERVAL_MS", 1000);
 const DEFAULT_ON_DEMAND_ENABLED = process.env.ELIGIBILITY_ON_DEMAND !== "false";
@@ -26,11 +33,39 @@ const DEFAULT_RETRY_COOLDOWN_MS = envInt(
   "ELIGIBILITY_RETRY_COOLDOWN_MS",
   30 * 60 * 1000
 );
+// When Groq's daily token cap is reached, pause LLM extraction instead of
+// marking rows failed. The cap recovers on its own, and the rows stay pending.
+const DEFAULT_DAILY_LIMIT_PAUSE_MS = envInt(
+  "ELIGIBILITY_DAILY_LIMIT_PAUSE_MS",
+  15 * 60 * 1000
+);
+// Rules extracted by the same model before the schema version was appended
+// (e.g. "groq:<model>" instead of "groq:<model>:eligibility-rules-v2") are
+// still structurally compatible, so reuse them instead of paying for Groq again.
+const REUSE_PREVIOUS_VERSION = process.env.ELIGIBILITY_REUSE_PREVIOUS_RULES !== "false";
 
 const chunk = (items, size) => {
   const out = [];
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
   return out;
+};
+
+const chunkEligibilityEntries = (items, maxItems, maxChars) => {
+  const batches = [];
+  let batch = [];
+  let chars = 0;
+  for (const item of items) {
+    const itemChars = item.text.length;
+    if (batch.length && (batch.length >= maxItems || chars + itemChars > maxChars)) {
+      batches.push(batch);
+      batch = [];
+      chars = 0;
+    }
+    batch.push(item);
+    chars += itemChars;
+  }
+  if (batch.length) batches.push(batch);
+  return batches;
 };
 
 const normalizeEntry = (scheme) => {
@@ -67,7 +102,8 @@ const prepareEntries = (schemes) => {
 export const createEligibilityService = ({
   db = prisma,
   requestRules = requestEligibilityRules,
-  modelVersion = MODEL_VERSION,
+  modelVersion = `${MODEL_VERSION}:${RULE_SCHEMA_VERSION}`,
+  heuristicModelVersion = HEURISTIC_MODEL_VERSION,
   maxAttempts = MAX_ATTEMPTS,
   minCallIntervalMs = DEFAULT_MIN_CALL_INTERVAL_MS,
   onDemandEnabled = DEFAULT_ON_DEMAND_ENABLED,
@@ -81,56 +117,72 @@ export const createEligibilityService = ({
   const pending = new Map(); // schemeId -> prepared entry
   const running = new Set(); // schemeId currently in an extraction call
   let processing = false;
+  // Timestamp (ms) until which LLM calls are skipped after a daily-cap hit.
+  let pausedUntil = 0;
+  const isPaused = () => now().getTime() < pausedUntil;
+  const pauseForDailyLimit = () => {
+    pausedUntil = now().getTime() + DEFAULT_DAILY_LIMIT_PAUSE_MS;
+  };
+
+  // A row is reusable when it was written by the current rules version, or by
+  // the same model before the schema suffix existed.
+  const sameRulesVersion = (version) =>
+    version === modelVersion ||
+    (REUSE_PREVIOUS_VERSION && version === MODEL_VERSION);
+
+  // Sync-persisted regex rules are a valid reusable tier. They were derived
+  // from the same text hash, so they remain valid until the text changes.
+  const isReusableRulesVersion = (version) =>
+    sameRulesVersion(version) || version === heuristicModelVersion;
 
   const readRows = async (schemeIds) => {
     const rows = [];
     for (const ids of chunk(schemeIds, ROW_CHUNK)) {
-      const page = await db.groqEligibilityRule.findMany({
-        where: { schemeId: { in: ids } },
+      const page = await db.scheme.findMany({
+        where: { id: { in: ids } },
+        select: {
+          id: true,
+          eligibilityRules: true,
+          eligibilitySourceHash: true,
+          eligibilityStatus: true,
+          eligibilityAttempts: true,
+          eligibilityModelVersion: true,
+          eligibilityLastAttemptAt: true,
+          updatedAt: true,
+        },
       });
       rows.push(...page);
     }
-    return new Map(rows.map((row) => [row.schemeId, row]));
-  };
-
-  const upsertRule = async (data) => {
-    try {
-      return await db.groqEligibilityRule.upsert(data);
-    } catch (error) {
-      // Two concurrent first-time writers can race past Prisma's upsert. The
-      // unique schemeId constraint turns that into a harmless update.
-      if (error?.code === "P2002" || /unique constraint/i.test(String(error?.message))) {
-        return db.groqEligibilityRule.update({
-          where: { schemeId: data.where.schemeId },
-          data: data.update,
-        });
-      }
-      throw error;
-    }
+    return new Map(
+      rows.map((row) => [
+        row.id,
+        {
+          schemeId: row.id,
+          eligibilityRules: row.eligibilityRules,
+          sourceHash: row.eligibilitySourceHash,
+          status: row.eligibilityStatus,
+          attempts: row.eligibilityAttempts,
+          modelVersion: row.eligibilityModelVersion,
+          lastAttemptAt: row.eligibilityLastAttemptAt,
+          updatedAt: row.updatedAt,
+        },
+      ])
+    );
   };
 
   const persistSuccess = async (entry, rules) => {
     const extractedAt = now();
-    await upsertRule({
-      where: { schemeId: entry.schemeId },
-      create: {
-        schemeId: entry.schemeId,
-        sourceHash: entry.hash,
+    await db.scheme.update({
+      where: { id: entry.schemeId },
+      data: {
         eligibilityRules: rules,
-        status: "success",
-        modelVersion,
-        attempts: 0,
-        lastError: null,
-        extractedAt,
-      },
-      update: {
-        sourceHash: entry.hash,
-        eligibilityRules: rules,
-        status: "success",
-        modelVersion,
-        attempts: 0,
-        lastError: null,
-        extractedAt,
+        eligibilitySourceHash: entry.hash,
+        eligibilityStatus: "success",
+        eligibilityModelVersion: modelVersion,
+        eligibilityAttempts: 0,
+        eligibilityLastError: null,
+        eligibilityExtractedAt: extractedAt,
+        eligibilityLastAttemptAt: extractedAt,
       },
     });
   };
@@ -138,28 +190,17 @@ export const createEligibilityService = ({
   const persistFailure = async (entry, message) => {
     const lastError = String(message || "unknown extraction failure").slice(0, 300);
     const failedAt = now();
-    await upsertRule({
-      where: { schemeId: entry.schemeId },
-      create: {
-        schemeId: entry.schemeId,
-        sourceHash: entry.hash,
+    await db.scheme.update({
+      where: { id: entry.schemeId },
+      data: {
         eligibilityRules: null,
-        status: "failed",
-        modelVersion,
-        attempts: 1,
-        lastError,
-        extractedAt: null,
-        updatedAt: failedAt,
-      },
-      update: {
-        sourceHash: entry.hash,
-        eligibilityRules: null,
-        status: "failed",
-        modelVersion,
-        attempts: { increment: 1 },
-        lastError,
-        extractedAt: null,
-        updatedAt: failedAt,
+        eligibilitySourceHash: entry.hash,
+        eligibilityStatus: "failed",
+        eligibilityModelVersion: modelVersion,
+        eligibilityAttempts: { increment: 1 },
+        eligibilityLastError: lastError,
+        eligibilityExtractedAt: null,
+        eligibilityLastAttemptAt: failedAt,
       },
     });
   };
@@ -173,6 +214,8 @@ export const createEligibilityService = ({
     const stats = {
       requested: list.length,
       reused: 0,
+      reusedPreviousVersion: 0,
+      reusedHeuristic: 0,
       missing: 0,
       noText: 0,
       exhausted: 0,
@@ -202,23 +245,28 @@ export const createEligibilityService = ({
       if (
         row &&
         row.status === "success" &&
+        isReusableRulesVersion(row.modelVersion) &&
         row.sourceHash === entry.hash &&
         row.eligibilityRules
       ) {
         rules.set(entry.schemeId, row.eligibilityRules);
         stats.reused++;
+        if (row.modelVersion === heuristicModelVersion) stats.reusedHeuristic++;
+        else if (row.modelVersion !== modelVersion) stats.reusedPreviousVersion++;
         continue;
       }
 
       if (
         row &&
         row.status === "failed" &&
+        sameRulesVersion(row.modelVersion) &&
         row.sourceHash === entry.hash &&
         row.attempts >= maxAttempts
       ) {
         // Stop hammering the provider, but do not lock a scheme out forever:
         // after the cooldown it gets another attempt (e.g. after an outage).
-        const lastAttemptAt = row.updatedAt ? new Date(row.updatedAt).getTime() : 0;
+        const lastAttemptValue = row.lastAttemptAt || row.updatedAt;
+        const lastAttemptAt = lastAttemptValue ? new Date(lastAttemptValue).getTime() : 0;
         const cooledDown = now().getTime() - lastAttemptAt >= retryCooldownMs;
         if (!cooledDown || !Number.isFinite(lastAttemptAt) || lastAttemptAt === 0) {
           rules.set(entry.schemeId, null);
@@ -258,7 +306,7 @@ export const createEligibilityService = ({
     };
     const extractedRules = new Map();
 
-    for (const batch of chunk(list, batchSize)) {
+    for (const batch of chunkEligibilityEntries(list, batchSize, MAX_BATCH_TEXT_CHARS)) {
       if (options.signal?.aborted) {
         const abortError =
           options.signal.reason instanceof Error
@@ -287,7 +335,13 @@ export const createEligibilityService = ({
             }
           );
         } catch (error) {
+          // Quota exhaustion is not evidence that the text is unextractable.
+          // Propagate it so the caller pauses instead of marking rows failed.
           if (isAbortError(error, options.signal)) throw error;
+          if (isDailyLimitError(error)) {
+            pauseForDailyLimit();
+            throw error;
+          }
           const message = String(error?.message || error);
           logger.warn(`[eligibility] batch failed (${batch.length}):`, message);
           for (const entry of batch) {
@@ -338,17 +392,35 @@ export const createEligibilityService = ({
   };
 
   const processQueue = async () => {
-    if (processing) return;
+    if (processing || isPaused()) return;
     processing = true;
     try {
       while (pending.size > 0) {
+        if (isPaused()) break;
         const batch = [...pending.values()].slice(0, HARD_CAP);
         batch.forEach((entry) => pending.delete(entry.schemeId));
-        const { stats } = await extractAndStore(batch, {
-          minIntervalMs: minCallIntervalMs,
-          max429Retries: 3,
-          recoverMissing: true,
-        });
+        let stats;
+        try {
+          ({ stats } = await extractAndStore(batch, {
+            minIntervalMs: minCallIntervalMs,
+            max429Retries: 3,
+            recoverMissing: true,
+          }));
+        } catch (error) {
+          if (isDailyLimitError(error)) {
+            // Keep the batch queued; it will retry after the pause instead of
+            // being lost or recorded as a failed extraction.
+            batch.forEach((entry) => pending.set(entry.schemeId, entry));
+            pauseForDailyLimit();
+            logger.warn(
+              `[eligibility:bg] Groq daily token limit reached; pausing ${Math.round(
+                DEFAULT_DAILY_LIMIT_PAUSE_MS / 60000
+              )} min (${pending.size} queued)`
+            );
+            return;
+          }
+          throw error;
+        }
         logger.log(
           `[eligibility:bg] extracted=${stats.extracted} failed=${stats.failed} llm=${stats.llmCalls} tokens=${stats.tokens} remaining=${pending.size}`
         );
@@ -402,7 +474,7 @@ export const createEligibilityService = ({
       return { rules: stored.rules, stats };
     }
 
-    const shouldExtract = options.onDemand ?? onDemandEnabled;
+    const shouldExtract = (options.onDemand ?? onDemandEnabled) && !isPaused();
     let candidates = [];
     if (shouldExtract && onDemandLimit > 0) {
       candidates = stored.missing
@@ -438,7 +510,16 @@ export const createEligibilityService = ({
         stats.tokens += extractionStats.tokens;
       } catch (error) {
         stats.onDemandFailed += candidates.length;
-        logger.warn("[eligibility] on-demand extraction skipped:", error.message);
+        if (isDailyLimitError(error)) {
+          pauseForDailyLimit();
+          logger.warn(
+            `[eligibility] Groq daily token limit reached; pausing LLM extraction for ${Math.round(
+              DEFAULT_DAILY_LIMIT_PAUSE_MS / 60000
+            )} min`
+          );
+        } else {
+          logger.warn("[eligibility] on-demand extraction skipped:", error.message);
+        }
       } finally {
         clearTimeout(timer);
       }
