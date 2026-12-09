@@ -21,7 +21,7 @@ const SchemeTile = ({ scheme, onViewDetails }) => (
     </p>
     <div className="scheme__foot">
       <span className="scheme__ministry">
-        {scheme.ministry || "Central Government"}
+        {scheme.ministry || "Ministry not specified"}
       </span>
       <span className="scheme__cta">
         Explore <span className="arw">↗</span>

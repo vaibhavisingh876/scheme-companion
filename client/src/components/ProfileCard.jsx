@@ -2,6 +2,11 @@ const CATEGORY_LABELS = {
   sc: "SC",
   st: "ST",
   obc: "OBC",
+  vjnt: "VJNT",
+  sbc: "SBC",
+  sebc: "SEBC",
+  nt: "NT",
+  ebc: "EBC",
   general: "General",
   minority: "Minority",
 };
@@ -70,8 +75,26 @@ const ProfileCard = ({ profile }) => {
       icon: "⬡",
     },
     {
+      label: "Economic category",
+      value: known(profile.economicCategory)
+        ? profile.economicCategory === "ews" ? "EWS" : humanize(profile.economicCategory)
+        : null,
+      icon: "₹",
+    },
+    {
+      label: "School type",
+      value: known(profile.institutionType) ? humanize(profile.institutionType) : null,
+      icon: "⌂",
+    },
+    {
       label: "Looking for",
-      value: known(profile.primaryIntent)
+      value: profile.supportTypes?.length
+        ? profile.supportTypes.map((type) => ({
+            scholarship: "Scholarship",
+            education_loan: "Education loan",
+            fee_assistance: "Fee assistance",
+          }[type] || humanize(type))).join(", ")
+        : known(profile.primaryIntent)
         ? INTENT_LABELS[profile.primaryIntent] || humanize(profile.primaryIntent)
         : null,
       icon: "→",

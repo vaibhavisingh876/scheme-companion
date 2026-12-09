@@ -36,23 +36,6 @@ const RichText = ({ text }) => {
   );
 };
 
-const formatIncome = (value) => {
-  if (!value) return null;
-  if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)} Crore`;
-  if (value >= 100000) return `₹${(value / 100000).toFixed(1)} Lakh`;
-  return `₹${value.toLocaleString("en-IN")}`;
-};
-
-const MetaRow = ({ label, value }) => {
-  if (!value) return null;
-  return (
-    <div className="meta-row">
-      <span className="meta-row__label">{label}</span>
-      <span className="meta-row__value">{value}</span>
-    </div>
-  );
-};
-
 const SchemeDetailsView = ({ scheme, onBackNavigate }) => {
   if (!scheme) {
     return (
@@ -74,49 +57,10 @@ const SchemeDetailsView = ({ scheme, onBackNavigate }) => {
     scheme.sourceUrl?.trim() ||
     `https://www.myscheme.gov.in/search?q=${encodeURIComponent(scheme.name)}`;
 
-  const ageRange =
-    scheme.minAge != null && scheme.maxAge != null
-      ? `${scheme.minAge} – ${scheme.maxAge} years`
-      : scheme.minAge != null
-      ? `${scheme.minAge} years and above`
-      : scheme.maxAge != null
-      ? `Up to ${scheme.maxAge} years`
-      : null;
-
-  const incomeRange = scheme.maxIncome
-    ? `Up to ${formatIncome(scheme.maxIncome)} per year`
-    : scheme.minIncome
-    ? `Above ${formatIncome(scheme.minIncome)} per year`
-    : null;
-
-  const genderLabel =
-    scheme.isFemaleOnly
-      ? "Female only"
-      : scheme.allowedGenders?.length > 0 && !scheme.allowedGenders.includes("all")
-      ? scheme.allowedGenders.map((g) => g.charAt(0).toUpperCase() + g.slice(1)).join(", ")
-      : null;
-
-  const categoryLabel =
-    scheme.allowedCategories?.length > 0 && !scheme.allowedCategories.includes("all")
-      ? scheme.allowedCategories.map((c) => c.toUpperCase()).join(", ")
-      : null;
-
-  const educationLabel =
-    scheme.allowedEducationLevels?.length > 0 && !scheme.allowedEducationLevels.includes("all")
-      ? scheme.allowedEducationLevels.map((e) => e.charAt(0).toUpperCase() + e.slice(1)).join(", ")
-      : null;
-
-  const occupationLabel =
-    scheme.allowedOccupations?.length > 0 && !scheme.allowedOccupations.includes("all")
-      ? scheme.allowedOccupations.map((o) => o.charAt(0).toUpperCase() + o.slice(1)).join(", ")
-      : null;
-
   const stateLabel =
-    scheme.allowedStates?.length > 0 && !scheme.allowedStates.includes("all")
-      ? scheme.allowedStates.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(", ")
+    scheme.state && scheme.state !== "all"
+      ? scheme.state.charAt(0).toUpperCase() + scheme.state.slice(1)
       : "All India";
-
-  const hasStructuredMeta = ageRange || incomeRange || genderLabel || categoryLabel || educationLabel || occupationLabel;
 
   return (
     <div className="view article">
@@ -135,34 +79,16 @@ const SchemeDetailsView = ({ scheme, onBackNavigate }) => {
               {scheme.isScholarship && (
                 <span className="meta-pill meta-pill--scholar">Scholarship</span>
               )}
-              {scheme.isFemaleOnly && (
-                <span className="meta-pill meta-pill--female">Women only</span>
-              )}
             </div>
 
             <h1 className="article__title display">{scheme.name}</h1>
-            <p className="article__ministry">{scheme.ministry || "Central Government"}</p>
+            <p className="article__ministry">{scheme.ministry || "Ministry not specified"}</p>
 
             <div className="article__body">
               {scheme.description && (
                 <div className="block block--lede">
                   <h3>About this scheme</h3>
                   <RichText text={scheme.description} />
-                </div>
-              )}
-
-              {hasStructuredMeta && (
-                <div className="block">
-                  <h3>Eligibility at a glance</h3>
-                  <div className="meta-grid">
-                    <MetaRow label="Age" value={ageRange} />
-                    <MetaRow label="Income" value={incomeRange} />
-                    <MetaRow label="Gender" value={genderLabel} />
-                    <MetaRow label="Category" value={categoryLabel} />
-                    <MetaRow label="Education" value={educationLabel} />
-                    <MetaRow label="Occupation" value={occupationLabel} />
-                    <MetaRow label="State" value={stateLabel} />
-                  </div>
                 </div>
               )}
 

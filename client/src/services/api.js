@@ -53,11 +53,6 @@ export const getPaginatedSchemes = async (page = 1, limit = 6) => {
   return response.data;
 };
 
-export const searchSchemes = async (filters) => {
-  const response = await api.post("/schemes/search", filters);
-  return response.data;
-};
-
 // ── AI ───────────────────────────────────
 export const getAIRecommendations = async (message) => {
   const response = await api.post("/ai/extract-profile", { message });
