@@ -11,7 +11,8 @@
     "warm:eligibility": "node src/scripts/warmEligibility.js",
     "backfill:embeddings": "node src/scripts/backfillEmbeddings.js",
     "postinstall": "prisma generate",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "eval:retrieval": "node eval/retrievalEval.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

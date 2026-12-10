@@ -99,3 +99,62 @@ export const buildQueryText = (profile, rawMessage = "") => {
     "government scheme citizen welfare"
   );
 };
+
+/**
+ * Builds the text passed to PostgreSQL full-text search. The profile's official
+ * vocabulary is combined with the raw message and stage-specific phrases so
+ * keyword recall matches the intent used for the embedding.
+ */
+export const buildRetrievalKeywordText = (profile, rawMessage = "") => {
+  const raw = String(rawMessage || "");
+  const mentionsEducation =
+    /\b(?:education|school|college|university|stud(?:y|ies)|tuition|fees?|graduation|graduate|degree|diploma|scholarship)\b/i.test(raw) ||
+    (profile.educationLevel && profile.educationLevel !== "unknown");
+  const isSchoolLevel =
+    profile.educationLevel === "school" ||
+    /\b(?:class\s*(?:[6-9]|1[0-2])|[6-9]th|1[0-2]th|10th|12th|matric|secondary|higher secondary)\b/i.test(raw);
+  const isHigherEducation =
+    profile.educationLevel === "higher_education" ||
+    /\b(?:graduation|graduate|college|university|degree|bachelor|master|b\.?tech|m\.?tech|mba|ph\.?d|diploma)\b/i.test(raw);
+  const asksAbroad =
+    /\b(?:abroad|overseas|outside\s+india|foreign\s+(?:university|study|education))\b/i.test(raw);
+  const asksLoan =
+    /\b(?:loan|credit|finance|udhaar)\b/i.test(raw) ||
+    (Array.isArray(profile.supportTypes) && profile.supportTypes.includes("education_loan"));
+  const educationSearchTerms = [];
+  if (mentionsEducation) {
+    if (isSchoolLevel) {
+      educationSearchTerms.push(
+        "school education financial assistance, Class 11 and 12 scholarship, tuition fee support, student aid"
+      );
+    }
+    if (isHigherEducation) {
+      educationSearchTerms.push(
+        "higher education scholarship, college and university financial assistance, graduation scholarship, tuition fee support"
+      );
+    }
+  }
+  const abroadSearchTerms = asksAbroad
+    ? "study abroad scholarship, overseas education financial assistance, foreign university scholarship, overseas education loan"
+    : "";
+  const loanSearchTerms = asksLoan && mentionsEducation
+    ? "education loan, student loan, education loan interest subsidy"
+    : "";
+  const ewsSearchTerms = /\b(?:ews|economically weaker section)\b/i.test(raw)
+    ? "Economically Weaker Section EWS education support"
+    : "";
+  const singleGirlChildTerms = /\b(?:only|single)\s+girl\s+child\b/i.test(raw)
+    ? "single girl child scholarship, only girl child education assistance"
+    : "";
+  return [
+    profile.searchQuery,
+    raw,
+    abroadSearchTerms,
+    ...educationSearchTerms,
+    loanSearchTerms,
+    ewsSearchTerms,
+    singleGirlChildTerms,
+  ]
+    .filter(Boolean)
+    .join(", ");
+};

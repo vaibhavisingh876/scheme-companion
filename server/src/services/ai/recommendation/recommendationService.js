@@ -1,25 +1,25 @@
 import { getExtractor } from "../embeddingModel.js";
-import { cosineSimilarity, normalizeState } from "../../../utils/helpers.js";
+import { normalizeState } from "../../../utils/helpers.js";
 import prisma from "../../../config/prisma.js";
 import { embeddingCache, candidateCache } from "../../../utils/cache.js";
-import { buildQueryText } from "./searchTextBuilder.js";
+import { buildQueryText, buildRetrievalKeywordText } from "./searchTextBuilder.js";
 import { extractUserProfile } from "../groqService.js";
 import { keywordSearch } from "./keywordSearch.js";
 import { reciprocalRankFusion } from "./rrf.js";
+import { stateAllowed, vectorSearchRank } from "./retrieval.js";
 import { rerank, isRerankerActive } from "./reranker.js";
 import { ensureEligibilityRules } from "./eligibilityService.js";
 import { verifySchemeEligibility } from "./verification.js";
 import { rankEligibilityResults, publicRelevanceScore } from "./ranking.js";
 import { createMetrics, logMetrics } from "./metrics.js";
+import {
+  VECTOR_TOP_K,
+  KEYWORD_TOP_K,
+  CANDIDATE_POOL,
+  RERANK_INPUT,
+} from "./hybridConfig.js";
 
 const MAX_RESULTS = 20;
-
-// Hybrid retrieval configuration. Values are initial/experimental per the
-// design doc; tune against the eval harness (server/eval).
-const VECTOR_TOP_K = 100; // semantic candidates (recall-focused)
-const KEYWORD_TOP_K = 100; // full-text candidates (recall-focused)
-const CANDIDATE_POOL = 200; // max unique candidates after RRF fusion
-const RERANK_INPUT = 50; // candidates passed to the reranker stage (and nothing after it)
 
 // Only what scoring + hard filtering need. Embeddings dominate payload size, so
 // text/display columns are fetched separately for the final top results.
@@ -175,17 +175,6 @@ const deduplicateSchemes = (schemes) => {
     seen.add(key);
     return true;
   });
-};
-
-const ALL_STATE_TOKENS = new Set(["all", "allindia", "any"]);
-
-// A scheme is usable when it is all-India or listed for the user's state.
-// Filtering must happen BEFORE retrieval so out-of-state schemes do not
-// consume the fixed-size candidate pool.
-const stateAllowed = (schemeState, userState) => {
-  if (!userState || userState === "unknown") return true;
-  const state = normalizeState(schemeState) || "all";
-  return ALL_STATE_TOKENS.has(state) || state === userState;
 };
 
 const INTENT_EVIDENCE = {
@@ -376,32 +365,6 @@ const hasIntentEvidence = (scheme, intent) => {
 };
 
 /**
- * Ranks all in-memory candidates by the SAME dual cosine similarity the scorer
- * uses (0.5*description + 0.5*eligibility), returning the top-K as a ranked
- * list for RRF fusion. Pure/in-memory — no I/O.
- */
-const vectorSearchRank = (candidates, queryEmbedding, topK) => {
-  const scored = [];
-  for (const s of candidates) {
-    const hasDesc = Array.isArray(s.descriptionEmbedding) && s.descriptionEmbedding.length > 0;
-    const hasElig = Array.isArray(s.eligibilityEmbedding) && s.eligibilityEmbedding.length > 0;
-    if (!hasDesc && !hasElig) continue;
-
-    const descSim = hasDesc ? cosineSimilarity(queryEmbedding, s.descriptionEmbedding) : 0;
-    const eligSim = hasElig ? cosineSimilarity(queryEmbedding, s.eligibilityEmbedding) : 0;
-
-    let sim;
-    if (hasDesc && hasElig) sim = 0.5 * descSim + 0.5 * eligSim;
-    else if (hasDesc) sim = descSim;
-    else sim = eligSim;
-
-    scored.push({ id: s.id, score: sim });
-  }
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, topK);
-};
-
-/**
  * Hybrid retrieval: parallel vector + keyword search fused with RRF, then
  * deduplicated into a candidate pool of full scheme objects.
  * Degrades gracefully — if keyword search fails it returns [], and fusion
@@ -498,56 +461,7 @@ export const recommendSchemes = async (message) => {
 
   // Keyword search targets the official-vocabulary paraphrase plus the raw
   // message; comma-separated phrases become OR clauses for recall.
-  const mentionsEducation =
-    /\b(?:education|school|college|university|stud(?:y|ies)|tuition|fees?|graduation|graduate|degree|diploma|scholarship)\b/i.test(trimmed) ||
-    (profile.educationLevel && profile.educationLevel !== "unknown");
-  const isSchoolLevel =
-    profile.educationLevel === "school" ||
-    /\b(?:class\s*(?:[6-9]|1[0-2])|[6-9]th|1[0-2]th|10th|12th|matric|secondary|higher secondary)\b/i.test(trimmed);
-  const isHigherEducation =
-    profile.educationLevel === "higher_education" ||
-    /\b(?:graduation|graduate|college|university|degree|bachelor|master|b\.?tech|m\.?tech|mba|ph\.?d|diploma)\b/i.test(trimmed);
-  const asksAbroad =
-    /\b(?:abroad|overseas|outside\s+india|foreign\s+(?:university|study|education))\b/i.test(trimmed);
-  const asksLoan =
-    /\b(?:loan|credit|finance|udhaar)\b/i.test(trimmed) ||
-    (Array.isArray(profile.supportTypes) && profile.supportTypes.includes("education_loan"));
-  const educationSearchTerms = [];
-  if (mentionsEducation) {
-    if (isSchoolLevel) {
-      educationSearchTerms.push(
-        "school education financial assistance, Class 11 and 12 scholarship, tuition fee support, student aid"
-      );
-    }
-    if (isHigherEducation) {
-      educationSearchTerms.push(
-        "higher education scholarship, college and university financial assistance, graduation scholarship, tuition fee support"
-      );
-    }
-  }
-  const abroadSearchTerms = asksAbroad
-    ? "study abroad scholarship, overseas education financial assistance, foreign university scholarship, overseas education loan"
-    : "";
-  const loanSearchTerms = asksLoan && mentionsEducation
-    ? "education loan, student loan, education loan interest subsidy"
-    : "";
-  const ewsSearchTerms = /\b(?:ews|economically weaker section)\b/i.test(trimmed)
-    ? "Economically Weaker Section EWS education support"
-    : "";
-  const singleGirlChildTerms = /\b(?:only|single)\s+girl\s+child\b/i.test(trimmed)
-    ? "single girl child scholarship, only girl child education assistance"
-    : "";
-  const keywordText = [
-    profile.searchQuery,
-    trimmed,
-    abroadSearchTerms,
-    ...educationSearchTerms,
-    loanSearchTerms,
-    ewsSearchTerms,
-    singleGirlChildTerms,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const keywordText = buildRetrievalKeywordText(profile, trimmed);
   const userState = normalizeState(profile.state);
   const retrieval = await metrics.time("hybridRetrieval", () =>
     hybridRetrieve(allCandidates, queryEmbedding, keywordText, userState)

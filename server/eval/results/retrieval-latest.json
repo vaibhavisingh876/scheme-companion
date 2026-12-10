@@ -1,0 +1,5371 @@
+{
+  "label": "retrieval",
+  "generatedAt": "2026-12-10T06:35:37.010Z",
+  "catalogue": {
+    "activeSchemes": 5276,
+    "withEmbeddings": 5276
+  },
+  "setup": {
+    "queries": 30,
+    "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+    "rerankerModel": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "rerankerActive": true,
+    "vectorTopK": 100,
+    "keywordTopK": 100,
+    "candidatePool": 200,
+    "rerankInput": 50
+  },
+  "metrics": {
+    "vector": {
+      "at5": {
+        "queries": 30,
+        "k": 5,
+        "mrrK": 10,
+        "hitRate": 0.7333333333333333,
+        "recall": 0.4433333333333333,
+        "ndcg": 0.4241789129155463,
+        "mrr": 0.5629497354497353
+      },
+      "at10": {
+        "queries": 30,
+        "k": 10,
+        "mrrK": 10,
+        "hitRate": 0.8666666666666667,
+        "recall": 0.5744444444444444,
+        "ndcg": 0.48636282625304733,
+        "mrr": 0.5629497354497353
+      },
+      "meanMs": 20.833333333333332
+    },
+    "keyword": {
+      "at5": {
+        "queries": 30,
+        "k": 5,
+        "mrrK": 10,
+        "hitRate": 0.6666666666666666,
+        "recall": 0.3744444444444444,
+        "ndcg": 0.36999995571888344,
+        "mrr": 0.5353571428571428
+      },
+      "at10": {
+        "queries": 30,
+        "k": 10,
+        "mrrK": 10,
+        "hitRate": 0.8333333333333334,
+        "recall": 0.47277777777777774,
+        "ndcg": 0.41478051647846015,
+        "mrr": 0.5353571428571428
+      },
+      "meanMs": 362.1
+    },
+    "hybrid": {
+      "at5": {
+        "queries": 30,
+        "k": 5,
+        "mrrK": 10,
+        "hitRate": 0.8,
+        "recall": 0.4994444444444443,
+        "ndcg": 0.46449517389304495,
+        "mrr": 0.588611111111111
+      },
+      "at10": {
+        "queries": 30,
+        "k": 10,
+        "mrrK": 10,
+        "hitRate": 0.9333333333333333,
+        "recall": 0.6261111111111112,
+        "ndcg": 0.5247898980143313,
+        "mrr": 0.588611111111111
+      },
+      "meanMs": 369.7
+    },
+    "rerank": {
+      "at5": {
+        "queries": 30,
+        "k": 5,
+        "mrrK": 10,
+        "hitRate": 0.9333333333333333,
+        "recall": 0.6116666666666666,
+        "ndcg": 0.5981722560449303,
+        "mrr": 0.7438888888888889
+      },
+      "at10": {
+        "queries": 30,
+        "k": 10,
+        "mrrK": 10,
+        "hitRate": 0.9333333333333333,
+        "recall": 0.7883333333333334,
+        "ndcg": 0.6837607290138427,
+        "mrr": 0.7438888888888889
+      },
+      "meanMs": 1744.3666666666666
+    }
+  },
+  "perQuery": [
+    {
+      "id": "q01",
+      "query": "I am a 20-year-old girl from Delhi studying engineering and need help paying my tuition fees.",
+      "state": "delhi",
+      "goldCount": 4,
+      "goldIds": [
+        "cmups7wuv000jrhr05e8w1tj8",
+        "cmupuiqns03iz135fpzv2o01p",
+        "cmups7wvy00agrhr0q7zwlz6z",
+        "cmups7wv2002crhr0290vtdne"
+      ],
+      "goldNames": [
+        "Pragati Scholarship Scheme For Girl Students (Technical Degree)",
+        "Delhi Higher & Technical Education Support Scheme",
+        "Merit Cum Means Linked Financial Assistance Scheme",
+        "Pradhan Mantri Uchchatar Shiksha Protsahan (PM-USP) Central Sector Scheme of Scholarship for College and University students"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.44149241373678083,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.5646436081071458,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "ms": 29
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 544
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.6366824387328317,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.6366824387328317,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 549
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.787702056960637,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.787702056960637,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 2927
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7wuw000rrhr0wz3rocps",
+            "name": "Pragati Scholarship Scheme For Girl Students (Technical Diploma)"
+          },
+          {
+            "id": "cmups7wuv000jrhr05e8w1tj8",
+            "name": "Pragati Scholarship Scheme For Girl Students (Technical Degree)"
+          },
+          {
+            "id": "cmupuiqns03iz135fpzv2o01p",
+            "name": "Delhi Higher & Technical Education Support Scheme"
+          },
+          {
+            "id": "cmupui7jx00gy135f94hazhpi",
+            "name": "Post-Matric Scholarship for SC students"
+          },
+          {
+            "id": "cmupui7jm00e2135fvv8mwydu",
+            "name": "Centrally Sponsored Scheme of Pre-matric Scholarship to Other Backward Classes (OBC) for Studies in India"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui7jm00e3135fcebdu9ki",
+            "name": "Post Graduate Scholarship Scheme for GATE/GPAT Qualified Students-AICTE "
+          },
+          {
+            "id": "cmupui7jm00e4135f55zeu9ti",
+            "name": "Post Graduate Scholarship for GATE/GPAT Qualified Students for Pursuing M.Tech/M.E./M.Pharm-UGC "
+          },
+          {
+            "id": "cmupui7jm00e1135f6a68rxin",
+            "name": "Post-Graduate Scholarships for Professional Courses for SC/ST Candidates"
+          },
+          {
+            "id": "cmups7wv7003prhr0zxwpy0ka",
+            "name": "Post Graduate Merit Scholarship Scheme For University Rank Holders At Under-Graduate Level Applicable"
+          },
+          {
+            "id": "cmups7wv6003erhr07iz0d71v",
+            "name": "National Fellowship & Scholarship For Higher Education Of Scheduled Tribe (ST) Students"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuiqns03iz135fpzv2o01p",
+            "name": "Delhi Higher & Technical Education Support Scheme"
+          },
+          {
+            "id": "cmups7wv2002crhr0290vtdne",
+            "name": "Pradhan Mantri Uchchatar Shiksha Protsahan (PM-USP) Central Sector Scheme of Scholarship for College and University students"
+          },
+          {
+            "id": "cmups7wv60037rhr0wc06og3g",
+            "name": "Post Graduate Indira Gandhi Scholarship For Single Girl Child"
+          },
+          {
+            "id": "cmups7wv7003prhr0zxwpy0ka",
+            "name": "Post Graduate Merit Scholarship Scheme For University Rank Holders At Under-Graduate Level Applicable"
+          },
+          {
+            "id": "cmupui7jm00e1135f6a68rxin",
+            "name": "Post-Graduate Scholarships for Professional Courses for SC/ST Candidates"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuiqns03iz135fpzv2o01p",
+            "name": "Delhi Higher & Technical Education Support Scheme"
+          },
+          {
+            "id": "cmups7wuv000jrhr05e8w1tj8",
+            "name": "Pragati Scholarship Scheme For Girl Students (Technical Degree)"
+          },
+          {
+            "id": "cmups7wuw000rrhr0wz3rocps",
+            "name": "Pragati Scholarship Scheme For Girl Students (Technical Diploma)"
+          },
+          {
+            "id": "cmupuih2r0242135fow9xgfws",
+            "name": "Scholarship/Merit Scholarship Schools SC/ST/OBC/Min (Studying in College/Technical/ Professional Institutions)"
+          },
+          {
+            "id": "cmups7wv2002crhr0290vtdne",
+            "name": "Pradhan Mantri Uchchatar Shiksha Protsahan (PM-USP) Central Sector Scheme of Scholarship for College and University students"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q02",
+      "query": "I am a widow in Delhi and need a monthly pension to raise my children.",
+      "state": "delhi",
+      "goldCount": 3,
+      "goldIds": [
+        "cmups7wv7003irhr0gxdeyr6e",
+        "cmups7wuu000crhr0gl0h3z5m",
+        "cmups7wuy001brhr09v0vgghl"
+      ],
+      "goldNames": [
+        "Delhi Pension Scheme To Women In Distress (Widow Pension)",
+        "Indira Gandhi National Widow Pension Scheme",
+        "National Family Benefit Scheme"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 19
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7039180890341347,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7039180890341347,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 199
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 201
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.46927872602275644,
+            "mrr": 1,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.7461976723150332,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 1519
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7wv7003irhr0gxdeyr6e",
+            "name": "Delhi Pension Scheme To Women In Distress (Widow Pension)"
+          },
+          {
+            "id": "cmups7wuu000crhr0gl0h3z5m",
+            "name": "Indira Gandhi National Widow Pension Scheme"
+          },
+          {
+            "id": "cmupui4w3007j135f98ex4dxg",
+            "name": "Widow Daughter Marriage Scheme"
+          },
+          {
+            "id": "cmupuiqnr03is135fzez4vro4",
+            "name": "The Delhi Family Benefit Scheme"
+          },
+          {
+            "id": "cmups7wuw000orhr0br5ax8n8",
+            "name": "RMEWF-Financial Assistance For Ex-Servicemen In Penury"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wuu000crhr0gl0h3z5m",
+            "name": "Indira Gandhi National Widow Pension Scheme"
+          },
+          {
+            "id": "cmupuih35027y135fqcuzn4hp",
+            "name": "Employees' Pension Scheme"
+          },
+          {
+            "id": "cmups7wv7003irhr0gxdeyr6e",
+            "name": "Delhi Pension Scheme To Women In Distress (Widow Pension)"
+          },
+          {
+            "id": "cmups7wuw000trhr091ypff8r",
+            "name": "RMEWF-Financial Assistance For Education Of Children & Widows Of Ex-Servicemen"
+          },
+          {
+            "id": "cmupuiof403bq135ffhfyzurn",
+            "name": "Delhi Lakshmi Yojana"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wuu000crhr0gl0h3z5m",
+            "name": "Indira Gandhi National Widow Pension Scheme"
+          },
+          {
+            "id": "cmups7wv7003irhr0gxdeyr6e",
+            "name": "Delhi Pension Scheme To Women In Distress (Widow Pension)"
+          },
+          {
+            "id": "cmups7wuw000trhr091ypff8r",
+            "name": "RMEWF-Financial Assistance For Education Of Children & Widows Of Ex-Servicemen"
+          },
+          {
+            "id": "cmups7wuw000orhr0br5ax8n8",
+            "name": "RMEWF-Financial Assistance For Ex-Servicemen In Penury"
+          },
+          {
+            "id": "cmups7wv7003hrhr0qfwfecuo",
+            "name": "Financial Assistance For The Marriage Of Daughters Of Poor Widows And Orphan Girls"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmups7wv7003irhr0gxdeyr6e",
+            "name": "Delhi Pension Scheme To Women In Distress (Widow Pension)"
+          },
+          {
+            "id": "cmups7wuw000trhr091ypff8r",
+            "name": "RMEWF-Financial Assistance For Education Of Children & Widows Of Ex-Servicemen"
+          },
+          {
+            "id": "cmupuiof403bq135ffhfyzurn",
+            "name": "Delhi Lakshmi Yojana"
+          },
+          {
+            "id": "cmupuiqnr03is135fzez4vro4",
+            "name": "The Delhi Family Benefit Scheme"
+          },
+          {
+            "id": "cmups7wuv000krhr06yjswo1f",
+            "name": "AFFDF-Financial Assistance For Treatment Of Serious Diseases To Non Pensioner Ex-Servicemen (All Ranks)/Widows"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q03",
+      "query": "My father is 66 and lives in Maharashtra. He has no income and needs an old-age pension.",
+      "state": "maharashtra",
+      "goldCount": 3,
+      "goldIds": [
+        "cmups7wv90044rhr0yh8pcryw",
+        "cmupuievo01o2135fuo69feyc",
+        "cmups7ww900d0rhr0akye75vn"
+      ],
+      "goldNames": [
+        "NSAP - Indira Gandhi National Old Age Pension Scheme",
+        "Indira Gandhi National Old Age Pension Scheme (Maharashtra)",
+        "Sanjay Gandhi Niradhar Grant Scheme"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.46927872602275644,
+            "mrr": 1,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.46927872602275644,
+            "mrr": 1,
+            "hits": 1
+          },
+          "ms": 18
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 244
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6508205185601091,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6508205185601091,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 247
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 1512
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuievo01o2135fuo69feyc",
+            "name": "Indira Gandhi National Old Age Pension Scheme (Maharashtra)"
+          },
+          {
+            "id": "cmups7ww600c7rhr0b2ozpu4f",
+            "name": "Grant In Aid To Old Age Home"
+          },
+          {
+            "id": "cmupuievn01np135f09dvkq8m",
+            "name": "Indira Gandhi National Disability Pension Scheme (Maharashtra)"
+          },
+          {
+            "id": "cmups7wuw000orhr0br5ax8n8",
+            "name": "RMEWF-Financial Assistance For Ex-Servicemen In Penury"
+          },
+          {
+            "id": "cmupuievn01no135fyp2ewl55",
+            "name": "Indira Gandhi National Widow Pension Scheme (Maharashtra)"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupuievo01o2135fuo69feyc",
+            "name": "Indira Gandhi National Old Age Pension Scheme (Maharashtra)"
+          },
+          {
+            "id": "cmups7wv90044rhr0yh8pcryw",
+            "name": "NSAP - Indira Gandhi National Old Age Pension Scheme"
+          },
+          {
+            "id": "cmups7ww900d2rhr0hncv2fdo",
+            "name": "Shravanbal Seva State Pension Scheme"
+          },
+          {
+            "id": "cmups7wuu000erhr0di3rdd3v",
+            "name": "Atal Pension Yojana"
+          },
+          {
+            "id": "cmups7wv50032rhr0t1wsnxv4",
+            "name": "Saansad Adarsh Gram Yojana"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuievo01o2135fuo69feyc",
+            "name": "Indira Gandhi National Old Age Pension Scheme (Maharashtra)"
+          },
+          {
+            "id": "cmups7ww900d2rhr0hncv2fdo",
+            "name": "Shravanbal Seva State Pension Scheme"
+          },
+          {
+            "id": "cmupuiof203b1135fzwqvhjp2",
+            "name": "Pradhan Mantri Kisan Maandhan Yojana"
+          },
+          {
+            "id": "cmups7wux0013rhr0ojrv5sdc",
+            "name": "Scheme For Financial Assistance For Veteran Artists"
+          },
+          {
+            "id": "cmups7wv90044rhr0yh8pcryw",
+            "name": "NSAP - Indira Gandhi National Old Age Pension Scheme"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuievo01o2135fuo69feyc",
+            "name": "Indira Gandhi National Old Age Pension Scheme (Maharashtra)"
+          },
+          {
+            "id": "cmups7wv90044rhr0yh8pcryw",
+            "name": "NSAP - Indira Gandhi National Old Age Pension Scheme"
+          },
+          {
+            "id": "cmups7wv4002prhr0jrm3qkyg",
+            "name": "Senior Citizens Saving Scheme"
+          },
+          {
+            "id": "cmups7wux0013rhr0ojrv5sdc",
+            "name": "Scheme For Financial Assistance For Veteran Artists"
+          },
+          {
+            "id": "cmupuils402tj135fhyucj61c",
+            "name": "AVYAY - National Action Plan for Senior Citizens: Health and Shelter for Senior Citizens"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q04",
+      "query": "I am a small farmer in Maharashtra and my crops were damaged by heavy rain. I need crop insurance.",
+      "state": "maharashtra",
+      "goldCount": 2,
+      "goldIds": [
+        "cmups7wva004grhr05ur3hg62",
+        "cmupuiewd01v0135fz7nv9jsk"
+      ],
+      "goldNames": [
+        "Pradhan Mantri Fasal Bima Yojna (PMFBY)",
+        "National Agriculture Insurance Scheme"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 14
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 1959
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 1961
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 3144
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuiewd01v0135fz7nv9jsk",
+            "name": "National Agriculture Insurance Scheme"
+          },
+          {
+            "id": "cmups7wva004grhr05ur3hg62",
+            "name": "Pradhan Mantri Fasal Bima Yojna (PMFBY)"
+          },
+          {
+            "id": "cmupui7kl00np135f1t268cqo",
+            "name": "Coconut Palm Insurance Scheme"
+          },
+          {
+            "id": "cmupuiqnw03k1135f1o5kxqpr",
+            "name": "Integrated Scheme for Export Promotion & Quality Improvement in Spices and Research and Development of Cardamom: New Subcomponents:Weather Based Insurance Scheme for small cardamom"
+          },
+          {
+            "id": "cmupui4vo0033135fnyk1q7mv",
+            "name": "Pradhan Mantri Krishi Sinchayee Yojana: Per Drop More Crop"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wva004grhr05ur3hg62",
+            "name": "Pradhan Mantri Fasal Bima Yojna (PMFBY)"
+          },
+          {
+            "id": "cmupuiewd01v0135fz7nv9jsk",
+            "name": "National Agriculture Insurance Scheme"
+          },
+          {
+            "id": "cmups7wvc004urhr01bnu9gcr",
+            "name": "Kisan Credit Card"
+          },
+          {
+            "id": "cmups7wv10025rhr0http9i31",
+            "name": "Agri-Clinics And Agri-Business Centres Scheme"
+          },
+          {
+            "id": "cmupui7jq00f2135f2jhng999",
+            "name": "Security Related Expenditure (Relief and Rehabilitation)"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuiewd01v0135fz7nv9jsk",
+            "name": "National Agriculture Insurance Scheme"
+          },
+          {
+            "id": "cmups7wva004grhr05ur3hg62",
+            "name": "Pradhan Mantri Fasal Bima Yojna (PMFBY)"
+          },
+          {
+            "id": "cmupui7kl00np135f1t268cqo",
+            "name": "Coconut Palm Insurance Scheme"
+          },
+          {
+            "id": "cmups7wvc004urhr01bnu9gcr",
+            "name": "Kisan Credit Card"
+          },
+          {
+            "id": "cmups7wv10025rhr0http9i31",
+            "name": "Agri-Clinics And Agri-Business Centres Scheme"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuiewd01v0135fz7nv9jsk",
+            "name": "National Agriculture Insurance Scheme"
+          },
+          {
+            "id": "cmups7wva004grhr05ur3hg62",
+            "name": "Pradhan Mantri Fasal Bima Yojna (PMFBY)"
+          },
+          {
+            "id": "cmupui7kx00rd135f3g9x89rr",
+            "name": "Bhausaheb Fundkar Falbag Lagvad Scheme"
+          },
+          {
+            "id": "cmupui4vo0033135fnyk1q7mv",
+            "name": "Pradhan Mantri Krishi Sinchayee Yojana: Per Drop More Crop"
+          },
+          {
+            "id": "cmupuiqnw03k1135f1o5kxqpr",
+            "name": "Integrated Scheme for Export Promotion & Quality Improvement in Spices and Research and Development of Cardamom: New Subcomponents:Weather Based Insurance Scheme for small cardamom"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q05",
+      "query": "We need financial help for my father's cancer chemotherapy. Our family income is very low.",
+      "state": "unknown",
+      "goldCount": 5,
+      "goldIds": [
+        "cmups7wuy001drhr02gpezqug",
+        "cmupuicmp018s135fyl9ad2qa",
+        "cmupui4wb009y135f5k425z7a",
+        "cmupuioef034f135fc6x8s6bs",
+        "cmupui4vd0001135fcder7a7c"
+      ],
+      "goldNames": [
+        "Rastriya Arogya Nidhi - Health Minister's Cancer Patient Fund",
+        "Financial Assistance for Stage III & IV Cancer Patients",
+        "Cancer Suraksha Scheme",
+        "Grants To Patients Suffering From Tuberculosis/Cancer And Other Major Diseases",
+        "Chief Minister's Free Cancer Chemotherapy Scheme"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.4703652827859579,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.591176585485452,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 21
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.4703652827859579,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.4703652827859579,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 405
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.4703652827859579,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.5773584151532217,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 416
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.639945385422766,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.639945385422766,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 1555
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7wuy001drhr02gpezqug",
+            "name": "Rastriya Arogya Nidhi - Health Minister’s Cancer Patient Fund"
+          },
+          {
+            "id": "cmups7ww000avrhr0lfk6jl12",
+            "name": "Financial Grants In Aid To SC/ST Patients Suffering From Cancer And Other Malignant Diseases"
+          },
+          {
+            "id": "cmupui4ve000b135fdtnqabgh",
+            "name": "Grants In Aid To SC/ST Patients Suffering From Cancer And Other Malignant Diseases"
+          },
+          {
+            "id": "cmupui4wa009l135ftasq48v0",
+            "name": "Grant Of Financial Assistance For The Funeral Expenses Of Old Age/ Destitute Pensioner"
+          },
+          {
+            "id": "cmupui4wb009y135f5k425z7a",
+            "name": "Cancer Suraksha Scheme"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wuy001drhr02gpezqug",
+            "name": "Rastriya Arogya Nidhi - Health Minister’s Cancer Patient Fund"
+          },
+          {
+            "id": "cmups7wvi0061rhr0rte4a08y",
+            "name": "Sneha Sparsha"
+          },
+          {
+            "id": "cmupuia4a015k135f9m7vae76",
+            "name": "Financial Assistance for Treatment of Chronic Diseases (HBOCWWB)"
+          },
+          {
+            "id": "cmups7wvu009crhr07mupdtyl",
+            "name": "Chikitsa Pratipoorti Yojana"
+          },
+          {
+            "id": "cmupuioef034f135fc6x8s6bs",
+            "name": "Grants To Patients Suffering From Tuberculosis/Cancer And Other Major Diseases"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wuy001drhr02gpezqug",
+            "name": "Rastriya Arogya Nidhi - Health Minister’s Cancer Patient Fund"
+          },
+          {
+            "id": "cmupui4ve000b135fdtnqabgh",
+            "name": "Grants In Aid To SC/ST Patients Suffering From Cancer And Other Malignant Diseases"
+          },
+          {
+            "id": "cmups7ww000avrhr0lfk6jl12",
+            "name": "Financial Grants In Aid To SC/ST Patients Suffering From Cancer And Other Malignant Diseases"
+          },
+          {
+            "id": "cmups7ww900d4rhr0km5eknwe",
+            "name": "Odisha State Treatment Fund"
+          },
+          {
+            "id": "cmupuioef034f135fc6x8s6bs",
+            "name": "Grants To Patients Suffering From Tuberculosis/Cancer And Other Major Diseases"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmups7wuy001drhr02gpezqug",
+            "name": "Rastriya Arogya Nidhi - Health Minister’s Cancer Patient Fund"
+          },
+          {
+            "id": "cmupui4ve000b135fdtnqabgh",
+            "name": "Grants In Aid To SC/ST Patients Suffering From Cancer And Other Malignant Diseases"
+          },
+          {
+            "id": "cmupuicmp018s135fyl9ad2qa",
+            "name": "Financial Assistance for Stage III & IV Cancer Patients"
+          },
+          {
+            "id": "cmups7ww000avrhr0lfk6jl12",
+            "name": "Financial Grants In Aid To SC/ST Patients Suffering From Cancer And Other Malignant Diseases"
+          },
+          {
+            "id": "cmupuioef034f135fc6x8s6bs",
+            "name": "Grants To Patients Suffering From Tuberculosis/Cancer And Other Major Diseases"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q06",
+      "query": "I lost my job and want short-term skill training with a stipend in Bihar.",
+      "state": "bihar",
+      "goldCount": 4,
+      "goldIds": [
+        "cmups7wuz001jrhr0f93fjrlx",
+        "cmups7wuy001crhr0n5jfsati",
+        "cmupuih2m0230135f8evwm7v9",
+        "cmupui4vm002i135fn98wp2hb"
+      ],
+      "goldNames": [
+        "Pradhan Mantri Kaushal Vikas Yojana - Short Term Training",
+        "National Apprenticeship Promotion Scheme-2",
+        "Prime Minister's Internship Scheme",
+        "Mukhyamantri Nischay Swayam Sahayata Bhatta Yojna"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.44149241373678083,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.44149241373678083,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "ms": 12
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.5585075862632192,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.5585075862632192,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 243
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.7095272044910244,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.7095272044910244,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 245
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.34620964322385606,
+            "mrr": 0.3333333333333333,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.4852658227346317,
+            "mrr": 0.3333333333333333,
+            "hits": 3
+          },
+          "ms": 1809
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmxgj0w9b0006i2lqhtl26evq",
+            "name": "Kushal Yuva Program-Bihar"
+          },
+          {
+            "id": "cmupui4vm002i135fn98wp2hb",
+            "name": "Mukhyamantri Nischay Swayam Sahayata Bhatta Yojna"
+          },
+          {
+            "id": "cmups7wuy001crhr0n5jfsati",
+            "name": "National Apprenticeship Promotion Scheme-2"
+          },
+          {
+            "id": "cmupuiof303bf135fgsmmzzg2",
+            "name": "National Career Service Centers For SC/STs (Erstwhile Coaching-cum-Guidance Centre for SC/STs)"
+          },
+          {
+            "id": "cmupui7js00fo135fgz7bi30u",
+            "name": "Welfare Measures for Children of Labourers"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wuy001crhr0n5jfsati",
+            "name": "National Apprenticeship Promotion Scheme-2"
+          },
+          {
+            "id": "cmupuioff03f1135f48vk34mj",
+            "name": "National Award to Teachers (For Excellence in Vocational Training and Entrepreneurship Development)"
+          },
+          {
+            "id": "cmupui7jq00f8135fwdtzxgik",
+            "name": "Vocational Training in Tribal Areas"
+          },
+          {
+            "id": "cmupuih2m0230135f8evwm7v9",
+            "name": "Prime Minister’s Internship Scheme"
+          },
+          {
+            "id": "cmups7wv10022rhr02b5eobmj",
+            "name": "RMEWF-Financial Assistance For Vocational Training Of Widows Of Ex-Servicemen"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wuy001crhr0n5jfsati",
+            "name": "National Apprenticeship Promotion Scheme-2"
+          },
+          {
+            "id": "cmupui7jq00f8135fwdtzxgik",
+            "name": "Vocational Training in Tribal Areas"
+          },
+          {
+            "id": "cmupui7js00fo135fgz7bi30u",
+            "name": "Welfare Measures for Children of Labourers"
+          },
+          {
+            "id": "cmupui4vm002i135fn98wp2hb",
+            "name": "Mukhyamantri Nischay Swayam Sahayata Bhatta Yojna"
+          },
+          {
+            "id": "cmupuih2m0230135f8evwm7v9",
+            "name": "Prime Minister’s Internship Scheme"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupui7jp00ey135ft6h8qvmv",
+            "name": "National Scheme of Apprenticeship Training"
+          },
+          {
+            "id": "cmupuij6p02oo135fsvjupdj1",
+            "name": "Craftsmen Training Scheme"
+          },
+          {
+            "id": "cmups7wuy001crhr0n5jfsati",
+            "name": "National Apprenticeship Promotion Scheme-2"
+          },
+          {
+            "id": "cmxgj0w9b0006i2lqhtl26evq",
+            "name": "Kushal Yuva Program-Bihar"
+          },
+          {
+            "id": "cmups7wuz001jrhr0f93fjrlx",
+            "name": "Pradhan Mantri Kaushal Vikas Yojana - Short Term Training"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q07",
+      "query": "I need seed funding and incubation support for my women-led startup.",
+      "state": "unknown",
+      "goldCount": 5,
+      "goldIds": [
+        "cmupui7k600jj135f1ikb52gc",
+        "cmupuioek035v135flax9ul6u",
+        "cmupuiofb03e1135fsfdtpd1r",
+        "cmupuioej035t135fc18kjhbr",
+        "cmupuioeh0356135frr10oibv"
+      ],
+      "goldNames": [
+        "Startup India Seed Fund Scheme- For Startups",
+        "Fund of Funds for Startups",
+        "GEN-NEXT Support for Innovative Startups (GENESIS)",
+        "Credit Guarantee Scheme for Startups",
+        "Scheme Of Assistance To Women Entrepreneurs (Mahalir Udavi)"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 23
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.3391602052736161,
+            "mrr": 1,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.3391602052736161,
+            "mrr": 1,
+            "hits": 1
+          },
+          "ms": 248
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.14606834984270645,
+            "mrr": 0.25,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.14606834984270645,
+            "mrr": 0.25,
+            "hits": 1
+          },
+          "ms": 260
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.3391602052736161,
+            "mrr": 1,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.3391602052736161,
+            "mrr": 1,
+            "hits": 1
+          },
+          "ms": 1631
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuiqnx03kd135f8cldtl3r",
+            "name": "AgriSURE – Agri Fund for Startups & Rural Enterprises"
+          },
+          {
+            "id": "cmupuiqnw03ka135fdbm4szoq",
+            "name": "LEAP Fund – Launching Entrepreneurial Driven Affordable Products"
+          },
+          {
+            "id": "cmupuiewj01wo135f6kout72s",
+            "name": "Scheme for assistance for Start Ups/ Innovation: Pre- Series A Funding"
+          },
+          {
+            "id": "cmupuiqnw03k9135f43kohein",
+            "name": "BIRAC Incubator SEED Fund (SEED)"
+          },
+          {
+            "id": "cmupuiewj01wn135f91ivmnas",
+            "name": "Scheme or assistance for Start Ups/ Innovation: Assistance to Startups having a Significant Impact on Society"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui7k600jj135f1ikb52gc",
+            "name": "Startup India Seed Fund Scheme- For Startups"
+          },
+          {
+            "id": "cmupui7k600jf135fel13vmlx",
+            "name": "Startup India Seed Fund Scheme- For Incubators"
+          },
+          {
+            "id": "cmupuioeg034q135fy05rj8hw",
+            "name": "Venture Capital Fund for Scheduled Castes"
+          },
+          {
+            "id": "cmupuiqnl03h5135fwqvhiy1q",
+            "name": "Biotechnology Research Innovation And Entrepreneurship Development (Bio-RIDE)"
+          },
+          {
+            "id": "cmupuioeg034p135fs6wgabom",
+            "name": "Ambedkar Social Innovation and Incubation Mission (ASIIM)"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupui7k600jf135fel13vmlx",
+            "name": "Startup India Seed Fund Scheme- For Incubators"
+          },
+          {
+            "id": "cmupuiqnw03k9135f43kohein",
+            "name": "BIRAC Incubator SEED Fund (SEED)"
+          },
+          {
+            "id": "cmupuiqnw03ka135fdbm4szoq",
+            "name": "LEAP Fund – Launching Entrepreneurial Driven Affordable Products"
+          },
+          {
+            "id": "cmupui7k600jj135f1ikb52gc",
+            "name": "Startup India Seed Fund Scheme- For Startups"
+          },
+          {
+            "id": "cmupuiqnx03kd135f8cldtl3r",
+            "name": "AgriSURE – Agri Fund for Startups & Rural Enterprises"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupui7k600jj135f1ikb52gc",
+            "name": "Startup India Seed Fund Scheme- For Startups"
+          },
+          {
+            "id": "cmupui4wo00dm135fumej9hee",
+            "name": "Soft Loan Scheme for Women Entrepreneurs"
+          },
+          {
+            "id": "cmupuiewj01wm135fx8i4ug4o",
+            "name": "Scheme for assistance for Start Ups/ Innovation: Seed Support"
+          },
+          {
+            "id": "cmupui4wm00d6135fifqjy39n",
+            "name": "Seed Capital Scheme"
+          },
+          {
+            "id": "cmupui7k600jf135fel13vmlx",
+            "name": "Startup India Seed Fund Scheme- For Incubators"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q08",
+      "query": "I need an education loan for my daughter's college admission in Tamil Nadu.",
+      "state": "tamilnadu",
+      "goldCount": 3,
+      "goldIds": [
+        "cmupuih2u024x135fegtdy9kv",
+        "cmupuilsr0303135f4w9dcfzb",
+        "cmupuicni01dc135fz3ljug0u"
+      ],
+      "goldNames": [
+        "Pradhan Mantri Vidyalaxmi (PM-Vidyalaxmi) Scheme",
+        "Education Loan Scheme of NMDFC",
+        "Education Loan Scheme (NSFDC)"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 21
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.14285714285714285,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.15642624200758548,
+            "mrr": 0.14285714285714285,
+            "hits": 1
+          },
+          "ms": 364
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.41618115554873086,
+            "mrr": 0.3333333333333333,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.5642221110316635,
+            "mrr": 0.3333333333333333,
+            "hits": 3
+          },
+          "ms": 366
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.20210734650054757,
+            "mrr": 0.25,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.36926780146674987,
+            "mrr": 0.25,
+            "hits": 2
+          },
+          "ms": 2349
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupui4wa009m135fd1c5pf3v",
+            "name": "Moovalur Ramamirtham Ammaiyar Higher Education Assurance Scheme"
+          },
+          {
+            "id": "cmupuievl01n7135f77jd459a",
+            "name": "Scheme for Meritorious Students to Pursue Higher Secondary Education in the Best Schools of Tamil Nadu"
+          },
+          {
+            "id": "cmupuievl01nd135fgmwbihft",
+            "name": "Scholarships to Students Studying in Central Government Institution like IIT, IIM, IIIT, NIT and Central Universities"
+          },
+          {
+            "id": "cmupui7jx00gy135f94hazhpi",
+            "name": "Post-Matric Scholarship for SC students"
+          },
+          {
+            "id": "cmupui7jl00dx135fm9l8yx7u",
+            "name": "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui7kf00m4135fwskxs0y8",
+            "name": "Pradhan Mantri Uchchatar Shiksha Protsahan Yojana: Central Sector Interest Subsidy Scheme"
+          },
+          {
+            "id": "cmupui7jl00dx135fm9l8yx7u",
+            "name": "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+          },
+          {
+            "id": "cmupui7jn00ee135f1wuz3rsd",
+            "name": "Padho Pardesh"
+          },
+          {
+            "id": "cmups7wuv000hrhr0kpb4il7p",
+            "name": "Loan Based Schemes For Safai Karamchari - Education Loan Scheme (ELS)"
+          },
+          {
+            "id": "cmupui4vv0054135fenq1arh0",
+            "name": "Interest Subsidy Eligibility Certificate (isec) Scheme"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupui7jl00dx135fm9l8yx7u",
+            "name": "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+          },
+          {
+            "id": "cmupui7kf00m4135fwskxs0y8",
+            "name": "Pradhan Mantri Uchchatar Shiksha Protsahan Yojana: Central Sector Interest Subsidy Scheme"
+          },
+          {
+            "id": "cmupuicni01dc135fz3ljug0u",
+            "name": "Education Loan Scheme (NSFDC)"
+          },
+          {
+            "id": "cmupui4wa009m135fd1c5pf3v",
+            "name": "Moovalur Ramamirtham Ammaiyar Higher Education Assurance Scheme"
+          },
+          {
+            "id": "cmupuilsr0303135f4w9dcfzb",
+            "name": "Education Loan Scheme of NMDFC"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupui7kf00m4135fwskxs0y8",
+            "name": "Pradhan Mantri Uchchatar Shiksha Protsahan Yojana: Central Sector Interest Subsidy Scheme"
+          },
+          {
+            "id": "cmupui7jl00dx135fm9l8yx7u",
+            "name": "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+          },
+          {
+            "id": "cmups7wv2002crhr0290vtdne",
+            "name": "Pradhan Mantri Uchchatar Shiksha Protsahan (PM-USP) Central Sector Scheme of Scholarship for College and University students"
+          },
+          {
+            "id": "cmupuicni01dc135fz3ljug0u",
+            "name": "Education Loan Scheme (NSFDC)"
+          },
+          {
+            "id": "cmupui7jn00ee135f1wuz3rsd",
+            "name": "Padho Pardesh"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q09",
+      "query": "I live in Gujarat and need a loan plus interest subsidy to study abroad.",
+      "state": "gujarat",
+      "goldCount": 4,
+      "goldIds": [
+        "cmupuilro02ph135fs5l8724t",
+        "cmupuij5n02ei135fr0vye2vn",
+        "cmupuils802uw135fwpm8d73k",
+        "cmupui7jl00dx135fm9l8yx7u"
+      ],
+      "goldNames": [
+        "6% Interest Subsidy on Loans taken through Banks for Study Abroad",
+        "Foreign Study Loan Scheme (GUEEDC)",
+        "Loan For Foreign Study (S.E.B.C.)",
+        "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.24630238874073,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.24630238874073,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "ms": 24
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.24630238874073,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.24630238874073,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "ms": 366
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.24630238874073,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.24630238874073,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "ms": 369
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.5143371794949736,
+            "mrr": 0.3333333333333333,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.6533933590057491,
+            "mrr": 0.3333333333333333,
+            "hits": 4
+          },
+          "ms": 2185
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuij6q02oy135fxkzjy1bq",
+            "name": "Interest Subsidy Scheme on Education Loan"
+          },
+          {
+            "id": "cmupui7jl00dx135fm9l8yx7u",
+            "name": "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+          },
+          {
+            "id": "cmupuih2k0225135falzbyxsk",
+            "name": "Educational Study Scheme"
+          },
+          {
+            "id": "cmupuia3v0112135f2c8w03ry",
+            "name": "Post-Matric Scholarships for Scheduled Castes Students- Gujarat"
+          },
+          {
+            "id": "cmupuilrt02qq135f6r57tt3g",
+            "name": "Higher Education Scholarship Scheme"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui7kf00m4135fwskxs0y8",
+            "name": "Pradhan Mantri Uchchatar Shiksha Protsahan Yojana: Central Sector Interest Subsidy Scheme"
+          },
+          {
+            "id": "cmupui7jl00dx135fm9l8yx7u",
+            "name": "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+          },
+          {
+            "id": "cmupuij6q02oy135fxkzjy1bq",
+            "name": "Interest Subsidy Scheme on Education Loan"
+          },
+          {
+            "id": "cmups7wuv000hrhr0kpb4il7p",
+            "name": "Loan Based Schemes For Safai Karamchari - Education Loan Scheme (ELS)"
+          },
+          {
+            "id": "cmupui7jm00e3135fcebdu9ki",
+            "name": "Post Graduate Scholarship Scheme for GATE/GPAT Qualified Students-AICTE "
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuij6q02oy135fxkzjy1bq",
+            "name": "Interest Subsidy Scheme on Education Loan"
+          },
+          {
+            "id": "cmupui7jl00dx135fm9l8yx7u",
+            "name": "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+          },
+          {
+            "id": "cmupui7kf00m4135fwskxs0y8",
+            "name": "Pradhan Mantri Uchchatar Shiksha Protsahan Yojana: Central Sector Interest Subsidy Scheme"
+          },
+          {
+            "id": "cmupuilrt02qq135f6r57tt3g",
+            "name": "Higher Education Scholarship Scheme"
+          },
+          {
+            "id": "cmupuia3w011e135f04i8hgjl",
+            "name": "Dr. Baba Saheb Ambedkar Loan for Higher Study in Foreign Countries"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuij5w02gn135fedumstst",
+            "name": "Foreign Study Loan"
+          },
+          {
+            "id": "cmupuils902ux135f17xcxz5b",
+            "name": "Loan For Foreign Study (E.B.C.) "
+          },
+          {
+            "id": "cmupui7jl00dx135fm9l8yx7u",
+            "name": "Dr Ambedkar Central Sector Scheme of Interest Subsidy on Educational Loans for Overseas Studies for Other Backward Classes (OBCs) and Economically Backward Classes (EBCs)"
+          },
+          {
+            "id": "cmupuils802uw135fwpm8d73k",
+            "name": "Loan For Foreign Study (S.E.B.C.)"
+          },
+          {
+            "id": "cmupuij5n02ei135fr0vye2vn",
+            "name": "Foreign Study Loan Scheme (GUEEDC)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q10",
+      "query": "I need free health insurance for my poor family in Tamil Nadu because we cannot afford hospital bills.",
+      "state": "tamilnadu",
+      "goldCount": 2,
+      "goldIds": [
+        "cmups7wvk006grhr0f74syj36",
+        "cmupuia48014q135fxbeyfj3h"
+      ],
+      "goldNames": [
+        "Chief Minister's Comprehensive Health Insurance Scheme",
+        "Chief Minister's Comprehensive Health Insurance Scheme - Tamil Nadu"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 13
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.1,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.17723928678404774,
+            "mrr": 0.1,
+            "hits": 1
+          },
+          "ms": 234
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.8772153153380493,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.8772153153380493,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 236
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.2640681225725909,
+            "mrr": 0.25,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.48247555939075504,
+            "mrr": 0.25,
+            "hits": 2
+          },
+          "ms": 1555
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7wvk006grhr0f74syj36",
+            "name": "Chief Minister's Comprehensive Health Insurance Scheme"
+          },
+          {
+            "id": "cmupuia48014q135fxbeyfj3h",
+            "name": "Chief Minister’s Comprehensive Health Insurance Scheme - Tamil Nadu"
+          },
+          {
+            "id": "cmups7wux0014rhr0vwvswepx",
+            "name": "Health Minister’s Discretionary Grant"
+          },
+          {
+            "id": "cmupuicmi017j135fo8vca0xx",
+            "name": "Financial Assistance for Medical Treatment of Journalists"
+          },
+          {
+            "id": "cmupuiev901jy135fxb9xjm9r",
+            "name": "Distribution of Rhizobium"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wva004drhr0cagldplu",
+            "name": "Netaji Subhas - ICAR International Fellowship"
+          },
+          {
+            "id": "cmupui7jv00gm135f6k0depsi",
+            "name": "Overseas Visiting Doctoral Fellowship"
+          },
+          {
+            "id": "cmups7wuu0008rhr04w19eh8p",
+            "name": "Pravasi Bharatiya Bima Yojana"
+          },
+          {
+            "id": "cmupui7jw00gq135ff9ppjaop",
+            "name": "SERB International Research Experience"
+          },
+          {
+            "id": "cmups7wv6003crhr0bc33g55i",
+            "name": "National Overseas Scholarship For Scheduled Tribes (ST) Students"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wvk006grhr0f74syj36",
+            "name": "Chief Minister's Comprehensive Health Insurance Scheme"
+          },
+          {
+            "id": "cmups7wux0014rhr0vwvswepx",
+            "name": "Health Minister’s Discretionary Grant"
+          },
+          {
+            "id": "cmups7wva004drhr0cagldplu",
+            "name": "Netaji Subhas - ICAR International Fellowship"
+          },
+          {
+            "id": "cmupuia48014q135fxbeyfj3h",
+            "name": "Chief Minister’s Comprehensive Health Insurance Scheme - Tamil Nadu"
+          },
+          {
+            "id": "cmupui7jv00gm135f6k0depsi",
+            "name": "Overseas Visiting Doctoral Fellowship"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmups7wux0014rhr0vwvswepx",
+            "name": "Health Minister’s Discretionary Grant"
+          },
+          {
+            "id": "cmupui7k800k3135fbiju2cdl",
+            "name": "Niramaya Health Insurance Scheme"
+          },
+          {
+            "id": "cmups7wuy001drhr02gpezqug",
+            "name": "Rastriya Arogya Nidhi - Health Minister’s Cancer Patient Fund"
+          },
+          {
+            "id": "cmups7wvk006grhr0f74syj36",
+            "name": "Chief Minister's Comprehensive Health Insurance Scheme"
+          },
+          {
+            "id": "cmupuils302tg135fxmqk9q1f",
+            "name": "Support for Marginalized Individuals for Livelihood and Enterprise (SMILE): Composite Medical Health for Transgender Persons"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q11",
+      "query": "I am a pregnant construction worker and need maternity financial assistance.",
+      "state": "unknown",
+      "goldCount": 5,
+      "goldIds": [
+        "cmupuia45013y135fe6812c3j",
+        "cmupuicnd01ck135fs06qadir",
+        "cmupuia47014k135fiywwl3b8",
+        "cmupuievw01qe135fn00qzuh1",
+        "cmupuico701j6135fv6l48nzt"
+      ],
+      "goldNames": [
+        "Maternity Assistance for the Construction Workers",
+        "Maternity Assistance for the Construction Worker",
+        "Maternity Financial Assistance (UKBOCWWB)",
+        "Maternity Benefit (HPBOCWWB)",
+        "Maternity Benefit/Delivery Assistance (K.B.O.C.W.W.B)"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.16958010263680806,
+            "mrr": 0.3333333333333333,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.16958010263680806,
+            "mrr": 0.3333333333333333,
+            "hits": 1
+          },
+          "ms": 21
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 300
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.125,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.10699313236726378,
+            "mrr": 0.125,
+            "hits": 1
+          },
+          "ms": 311
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.6548086577531307,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.8659013453423597,
+            "mrr": 1,
+            "hits": 5
+          },
+          "ms": 1327
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupui7ki00mz135fdweeqohm",
+            "name": "Maternity Benefit (CBOCWWB)"
+          },
+          {
+            "id": "cmupuicnx01ge135flh8uokly",
+            "name": "Scheme for Maternity Benefit"
+          },
+          {
+            "id": "cmupuia47014k135fiywwl3b8",
+            "name": "Maternity Financial Assistance (UKBOCWWB)"
+          },
+          {
+            "id": "cmupuia3s0102135fry04m3hw",
+            "name": "Maternity Assistance Scheme- Gujarat Labour Welfare Board"
+          },
+          {
+            "id": "cmupuievj01mr135fdgpgge1p",
+            "name": "Maternity Benefit for Women Beneficiaries"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupuia3b00vb135f5lflyp02",
+            "name": "Maternity Benefit (ANBOCWWB)"
+          },
+          {
+            "id": "cmupuia3e00vx135figq7vrk3",
+            "name": "Maternity Benefit (MBOCWWB)"
+          },
+          {
+            "id": "cmupui7ki00mz135fdweeqohm",
+            "name": "Maternity Benefit (CBOCWWB)"
+          },
+          {
+            "id": "cmupuicnx01ge135flh8uokly",
+            "name": "Scheme for Maternity Benefit"
+          },
+          {
+            "id": "cmupui7kn00oc135fr7z7l0bo",
+            "name": "Maternity Benefit (A.B.O.C.W.W.B)"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupui7ki00mz135fdweeqohm",
+            "name": "Maternity Benefit (CBOCWWB)"
+          },
+          {
+            "id": "cmupuicnx01ge135flh8uokly",
+            "name": "Scheme for Maternity Benefit"
+          },
+          {
+            "id": "cmupuia3e00vx135figq7vrk3",
+            "name": "Maternity Benefit (MBOCWWB)"
+          },
+          {
+            "id": "cmupui4vy0063135fxln6gvsz",
+            "name": "Maternity Benefit Scheme (HBOCWWB)"
+          },
+          {
+            "id": "cmupuia3b00vb135f5lflyp02",
+            "name": "Maternity Benefit (ANBOCWWB)"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuico701j6135fv6l48nzt",
+            "name": "Maternity Benefit/Delivery Assistance (K.B.O.C.W.W.B)"
+          },
+          {
+            "id": "cmupuicnx01ge135flh8uokly",
+            "name": "Scheme for Maternity Benefit"
+          },
+          {
+            "id": "cmupuia47014k135fiywwl3b8",
+            "name": "Maternity Financial Assistance (UKBOCWWB)"
+          },
+          {
+            "id": "cmupuicnd01ck135fs06qadir",
+            "name": "Maternity Assistance for the Construction Worker"
+          },
+          {
+            "id": "cmupuia3i00xa135f95dnhzoc",
+            "name": "Maternity Assistance Scheme (GBOCWWB)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q12",
+      "query": "I need financial help to build a pucca house in Odisha.",
+      "state": "odisha",
+      "goldCount": 3,
+      "goldIds": [
+        "cmups7wvj006crhr0sgsp3x5m",
+        "cmupuicnx01gi135fb3vojtuz",
+        "cmups7wuz001lrhr0otx8vhjr"
+      ],
+      "goldNames": [
+        "Biju Pucca Ghar Yojana",
+        "Pucca Ghar Yojana (Mining)",
+        "Pradhan Mantri Awas Yojana - Urban"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9060254355346823,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9060254355346823,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 13
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.4367467095119258,
+            "mrr": 0.3333333333333333,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.6039071644781281,
+            "mrr": 0.3333333333333333,
+            "hits": 3
+          },
+          "ms": 213
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.6797310500037655,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.6797310500037655,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "ms": 215
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.18154179253735267,
+            "mrr": 0.2,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.4899692203633839,
+            "mrr": 0.2,
+            "hits": 3
+          },
+          "ms": 1674
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7wvj006crhr0sgsp3x5m",
+            "name": "Biju Pucca Ghar Yojana"
+          },
+          {
+            "id": "cmupuioev0396135fy2lphuaf",
+            "name": "Antyodaya Gruha Yojana: Construction of New House"
+          },
+          {
+            "id": "cmupuicnx01gi135fb3vojtuz",
+            "name": "Pucca Ghar Yojana (Mining)"
+          },
+          {
+            "id": "cmups7wuz001lrhr0otx8vhjr",
+            "name": "Pradhan Mantri Awas Yojana - Urban"
+          },
+          {
+            "id": "cmupuiof003ag135flrk5zyb3",
+            "name": "Antyodaya Gruha Yojana: Incentive to Beneficiaries"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupuioev0396135fy2lphuaf",
+            "name": "Antyodaya Gruha Yojana: Construction of New House"
+          },
+          {
+            "id": "cmupuiof003ag135flrk5zyb3",
+            "name": "Antyodaya Gruha Yojana: Incentive to Beneficiaries"
+          },
+          {
+            "id": "cmups7wvj006crhr0sgsp3x5m",
+            "name": "Biju Pucca Ghar Yojana"
+          },
+          {
+            "id": "cmups7wuz001lrhr0otx8vhjr",
+            "name": "Pradhan Mantri Awas Yojana - Urban"
+          },
+          {
+            "id": "cmupui7jp00et135fhe5wgp2p",
+            "name": "Credit Linked Subsidy Scheme for Middle Income Group"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuioev0396135fy2lphuaf",
+            "name": "Antyodaya Gruha Yojana: Construction of New House"
+          },
+          {
+            "id": "cmups7wvj006crhr0sgsp3x5m",
+            "name": "Biju Pucca Ghar Yojana"
+          },
+          {
+            "id": "cmupuiof003ag135flrk5zyb3",
+            "name": "Antyodaya Gruha Yojana: Incentive to Beneficiaries"
+          },
+          {
+            "id": "cmups7wuz001lrhr0otx8vhjr",
+            "name": "Pradhan Mantri Awas Yojana - Urban"
+          },
+          {
+            "id": "cmupuicnx01gi135fb3vojtuz",
+            "name": "Pucca Ghar Yojana (Mining)"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuioev0396135fy2lphuaf",
+            "name": "Antyodaya Gruha Yojana: Construction of New House"
+          },
+          {
+            "id": "cmupui7jp00et135fhe5wgp2p",
+            "name": "Credit Linked Subsidy Scheme for Middle Income Group"
+          },
+          {
+            "id": "cmupuiof003ag135flrk5zyb3",
+            "name": "Antyodaya Gruha Yojana: Incentive to Beneficiaries"
+          },
+          {
+            "id": "cmups7ww500c0rhr0ghct68kv",
+            "name": "Nirman Shramik Pucca Ghar Yojana"
+          },
+          {
+            "id": "cmups7wvj006crhr0sgsp3x5m",
+            "name": "Biju Pucca Ghar Yojana"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q13",
+      "query": "I want the subsidy to construct a toilet under Swachh Bharat.",
+      "state": "unknown",
+      "goldCount": 2,
+      "goldIds": [
+        "cmups7wuv000frhr0sbronm2r",
+        "cmups7wuv000grhr0vbf4g0ru"
+      ],
+      "goldNames": [
+        "Swachh Bharat Mission – Grameen PHASE I",
+        "Swachh Bharat Mission – Urban 2.0"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.38685280723454163,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.5802792108518124,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "ms": 21
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.2640681225725909,
+            "mrr": 0.25,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.2640681225725909,
+            "mrr": 0.25,
+            "hits": 1
+          },
+          "ms": 469
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.38685280723454163,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.38685280723454163,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "ms": 480
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9197207891481876,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9197207891481876,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 2098
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7wuz001hrhr0dy8l9a84",
+            "name": "Swachh Bharat Mission (Grameen) Phase II"
+          },
+          {
+            "id": "cmups7wuv000frhr0sbronm2r",
+            "name": "Swachh Bharat Mission – Grameen PHASE I"
+          },
+          {
+            "id": "cmxgj0w9c000ei2lq3ljq931q",
+            "name": "Lohiya Swachh Bihar Abhiyan"
+          },
+          {
+            "id": "cmups7wv0001rrhr0q774bidq",
+            "name": "Loan based Scheme for Pay and Use Community Toilets"
+          },
+          {
+            "id": "cmupuia47014i135fethewvmq",
+            "name": "Financial Assistance for Construction of Toilet (UKBOCWWB)"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wv0001rrhr0q774bidq",
+            "name": "Loan based Scheme for Pay and Use Community Toilets"
+          },
+          {
+            "id": "cmupuiewi01we135fk4hjn8gz",
+            "name": "Scheme for Financial Assistance to Integrated Logistics Facilities: Capital Subsidy"
+          },
+          {
+            "id": "cmupui7jp00et135fhe5wgp2p",
+            "name": "Credit Linked Subsidy Scheme for Middle Income Group"
+          },
+          {
+            "id": "cmups7wuv000frhr0sbronm2r",
+            "name": "Swachh Bharat Mission – Grameen PHASE I"
+          },
+          {
+            "id": "cmupuij5h02d0135f7cv6vcd4",
+            "name": "Deen Dayal Upadhyaya Grah Aawas (Home-Stay) Vikas Yojana"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wv0001rrhr0q774bidq",
+            "name": "Loan based Scheme for Pay and Use Community Toilets"
+          },
+          {
+            "id": "cmups7wuv000frhr0sbronm2r",
+            "name": "Swachh Bharat Mission – Grameen PHASE I"
+          },
+          {
+            "id": "cmupui7jp00et135fhe5wgp2p",
+            "name": "Credit Linked Subsidy Scheme for Middle Income Group"
+          },
+          {
+            "id": "cmups7wuz001hrhr0dy8l9a84",
+            "name": "Swachh Bharat Mission (Grameen) Phase II"
+          },
+          {
+            "id": "cmupuiewi01we135fk4hjn8gz",
+            "name": "Scheme for Financial Assistance to Integrated Logistics Facilities: Capital Subsidy"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmups7wuv000frhr0sbronm2r",
+            "name": "Swachh Bharat Mission – Grameen PHASE I"
+          },
+          {
+            "id": "cmups7wuz001hrhr0dy8l9a84",
+            "name": "Swachh Bharat Mission (Grameen) Phase II"
+          },
+          {
+            "id": "cmups7wuv000grhr0vbf4g0ru",
+            "name": "Swachh Bharat Mission – Urban 2.0"
+          },
+          {
+            "id": "cmupuia47014i135fethewvmq",
+            "name": "Financial Assistance for Construction of Toilet (UKBOCWWB)"
+          },
+          {
+            "id": "cmxgj0w9c000ei2lq3ljq931q",
+            "name": "Lohiya Swachh Bihar Abhiyan"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q14",
+      "query": "My widowed mother is 62 and lives in Punjab. We need an old-age pension for her.",
+      "state": "punjab",
+      "goldCount": 3,
+      "goldIds": [
+        "cmupui4wd00ak135fwpvqseai",
+        "cmupuih360284135fmlmq88s9",
+        "cmupuih360287135figbndcm7"
+      ],
+      "goldNames": [
+        "Widow / Destitute Women Pension Scheme - Punjab",
+        "Indira Gandhi National Old Age Pension Scheme (Punjab)",
+        "Indira Gandhi National Widow Pension Scheme (Punjab)"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.8854598815714874,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.8854598815714874,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 14
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.4367467095119258,
+            "mrr": 0.3333333333333333,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.4367467095119258,
+            "mrr": 0.3333333333333333,
+            "hits": 2
+          },
+          "ms": 274
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.5307212739772434,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.6663732474096913,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "ms": 275
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9134015924715543,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 1508
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupui4wd00ak135fwpvqseai",
+            "name": "Widow / Destitute Women Pension Scheme - Punjab"
+          },
+          {
+            "id": "cmups7wuu000crhr0gl0h3z5m",
+            "name": "Indira Gandhi National Widow Pension Scheme"
+          },
+          {
+            "id": "cmupuih360287135figbndcm7",
+            "name": "Indira Gandhi National Widow Pension Scheme (Punjab)"
+          },
+          {
+            "id": "cmupui4wd00aj135f7i3zgmos",
+            "name": "Old Age Pension Scheme - Punjab"
+          },
+          {
+            "id": "cmupuih360284135fmlmq88s9",
+            "name": "Indira Gandhi National Old Age Pension Scheme (Punjab)"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wuu000crhr0gl0h3z5m",
+            "name": "Indira Gandhi National Widow Pension Scheme"
+          },
+          {
+            "id": "cmupuih35027y135fqcuzn4hp",
+            "name": "Employees' Pension Scheme"
+          },
+          {
+            "id": "cmupuih360287135figbndcm7",
+            "name": "Indira Gandhi National Widow Pension Scheme (Punjab)"
+          },
+          {
+            "id": "cmupui4wd00ak135fwpvqseai",
+            "name": "Widow / Destitute Women Pension Scheme - Punjab"
+          },
+          {
+            "id": "cmupuico301i6135ftp2fjii2",
+            "name": "Family/ Widow Pension Scheme (P.B.O.C.W.W.B)"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wuu000crhr0gl0h3z5m",
+            "name": "Indira Gandhi National Widow Pension Scheme"
+          },
+          {
+            "id": "cmupui4wd00ak135fwpvqseai",
+            "name": "Widow / Destitute Women Pension Scheme - Punjab"
+          },
+          {
+            "id": "cmupuih360287135figbndcm7",
+            "name": "Indira Gandhi National Widow Pension Scheme (Punjab)"
+          },
+          {
+            "id": "cmupuih35027y135fqcuzn4hp",
+            "name": "Employees' Pension Scheme"
+          },
+          {
+            "id": "cmups7wuw000orhr0br5ax8n8",
+            "name": "RMEWF-Financial Assistance For Ex-Servicemen In Penury"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupui4wd00ak135fwpvqseai",
+            "name": "Widow / Destitute Women Pension Scheme - Punjab"
+          },
+          {
+            "id": "cmupuih360287135figbndcm7",
+            "name": "Indira Gandhi National Widow Pension Scheme (Punjab)"
+          },
+          {
+            "id": "cmupuico301i6135ftp2fjii2",
+            "name": "Family/ Widow Pension Scheme (P.B.O.C.W.W.B)"
+          },
+          {
+            "id": "cmups7wuu000crhr0gl0h3z5m",
+            "name": "Indira Gandhi National Widow Pension Scheme"
+          },
+          {
+            "id": "cmups7wv10022rhr02b5eobmj",
+            "name": "RMEWF-Financial Assistance For Vocational Training Of Widows Of Ex-Servicemen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q15",
+      "query": "I belong to the Scheduled Caste community and need a post-matric scholarship for college.",
+      "state": "unknown",
+      "goldCount": 4,
+      "goldIds": [
+        "cmupui7jx00gy135f94hazhpi",
+        "cmups7wva004arhr0sohctx4h",
+        "cmupuih2u024t135facykdghy",
+        "cmups7wvr008grhr0ap318n3g"
+      ],
+      "goldNames": [
+        "Post-Matric Scholarship for SC students",
+        "ICAR - Post Matric Scholarship For Scheduled Caste / Scheduled Tribes Candidates",
+        "Post Matric Scholarship for SC students (Delhi)",
+        "Post Matric Scholarship For Scheduled Caste"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.19519002499605084,
+            "mrr": 0.3333333333333333,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.31834121936641585,
+            "mrr": 0.3333333333333333,
+            "hits": 2
+          },
+          "ms": 33
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 541
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.16666666666666666,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.2691828628414762,
+            "mrr": 0.16666666666666666,
+            "hits": 2
+          },
+          "ms": 554
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.3973220069685352,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.5363781864793108,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "ms": 2797
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupui7jx00gx135fqufp91vr",
+            "name": "Pre- Matric Scholarships Scheme for Scheduled Castes & Others"
+          },
+          {
+            "id": "cmupuiew201s0135fdsvtcrdk",
+            "name": "Post-Matric Scholarship for Scheduled Castes (SC) and Scheduled Tribes (ST) Students-Bihar"
+          },
+          {
+            "id": "cmupui7jx00gy135f94hazhpi",
+            "name": "Post-Matric Scholarship for SC students"
+          },
+          {
+            "id": "cmupui7jy00h4135fuwllp1u5",
+            "name": "Award of Pre-matric Scholarship to Scheduled Caste Students Studying from VI to X Standard in Government Schools and Government recognised Private Schools in the Union Territory of Puducherry "
+          },
+          {
+            "id": "cmupuia3v0112135f2c8w03ry",
+            "name": "Post-Matric Scholarships for Scheduled Castes Students- Gujarat"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui7jm00e3135fcebdu9ki",
+            "name": "Post Graduate Scholarship Scheme for GATE/GPAT Qualified Students-AICTE "
+          },
+          {
+            "id": "cmupuilrt02qq135f6r57tt3g",
+            "name": "Higher Education Scholarship Scheme"
+          },
+          {
+            "id": "cmupui7jm00e4135f55zeu9ti",
+            "name": "Post Graduate Scholarship for GATE/GPAT Qualified Students for Pursuing M.Tech/M.E./M.Pharm-UGC "
+          },
+          {
+            "id": "cmwfarluh000awacyiwk7hwra",
+            "name": "Post Graduate Scholarship Scheme in Science, Mathematics and Biotechnology"
+          },
+          {
+            "id": "cmupui7jm00e1135f6a68rxin",
+            "name": "Post-Graduate Scholarships for Professional Courses for SC/ST Candidates"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuia3v0112135f2c8w03ry",
+            "name": "Post-Matric Scholarships for Scheduled Castes Students- Gujarat"
+          },
+          {
+            "id": "cmups7wvx009zrhr0jpwrsb7f",
+            "name": "Post Matric Scholarship To Scheduled Caste Students Of Nagaland"
+          },
+          {
+            "id": "cmups7ww600c3rhr0xnvnmhna",
+            "name": "Scholarships For Higher Education Abroad To Meritorious Boys And Girls From Open Category"
+          },
+          {
+            "id": "cmupuiew201s0135fdsvtcrdk",
+            "name": "Post-Matric Scholarship for Scheduled Castes (SC) and Scheduled Tribes (ST) Students-Bihar"
+          },
+          {
+            "id": "cmupui7jm00e1135f6a68rxin",
+            "name": "Post-Graduate Scholarships for Professional Courses for SC/ST Candidates"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuievv01q5135f5edjk879",
+            "name": "Post Matric Students of Class 11th &12th ( Scheduled Caste)"
+          },
+          {
+            "id": "cmups7wvr008grhr0ap318n3g",
+            "name": "Post Matric Scholarship For Scheduled Caste"
+          },
+          {
+            "id": "cmupuiew401sp135fj8h3yquc",
+            "name": "Jharkhand State Scheduled Caste Post-Matric Scholarship Scheme"
+          },
+          {
+            "id": "cmupuiofn03gy135ffb3zqqv4",
+            "name": "Post Matric Scholarships to the Students Belonging to Scheduled Castes, DNH & DD"
+          },
+          {
+            "id": "cmupuih2u024t135facykdghy",
+            "name": "Post Matric Scholarship for SC students (Delhi)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q16",
+      "query": "I am from a minority community in Haryana and need a scholarship for higher education.",
+      "state": "haryana",
+      "goldCount": 3,
+      "goldIds": [
+        "cmups7wvb004nrhr0q28857u0",
+        "cmupuiewe01v7135fe0c1lpl4",
+        "cmupuiewe01v8135fq16af1zd"
+      ],
+      "goldNames": [
+        "Maulana Azad National Fellowship For Minority Students",
+        "Haryana Post Matric Scholarship For Minority",
+        "Haryana Merit Cum Means Scheme For Minority"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6508205185601091,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6508205185601091,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 17
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.125,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.1480409554829326,
+            "mrr": 0.125,
+            "hits": 1
+          },
+          "ms": 398
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.1,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.13565197343244778,
+            "mrr": 0.1,
+            "hits": 1
+          },
+          "ms": 400
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6713860725233041,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.8278123145308894,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 2278
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuiewe01v8135fq16af1zd",
+            "name": "Haryana Merit Cum Means Scheme For Minority"
+          },
+          {
+            "id": "cmupuih2f020w135fiaztclqh",
+            "name": "Haryana State Merit Scholarship Scheme"
+          },
+          {
+            "id": "cmupuih2901z7135frszdc0gz",
+            "name": "State Merit Scholarship to Under Graduate Girls Students"
+          },
+          {
+            "id": "cmupui4vv0051135fponfiujl",
+            "name": "Scholarship To Scheduled Castes Students Studying In Government ITI’s"
+          },
+          {
+            "id": "cmupuiewe01v7135fe0c1lpl4",
+            "name": "Haryana Post Matric Scholarship For Minority"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui7jm00e3135fcebdu9ki",
+            "name": "Post Graduate Scholarship Scheme for GATE/GPAT Qualified Students-AICTE "
+          },
+          {
+            "id": "cmups7wv90045rhr0ovg0hxrv",
+            "name": "Merit·cum·Means Scholarships For Under Graduate Studies In Various Branches Of Agriculture And Animal Science Subjects"
+          },
+          {
+            "id": "cmups7wv7003prhr0zxwpy0ka",
+            "name": "Post Graduate Merit Scholarship Scheme For University Rank Holders At Under-Graduate Level Applicable"
+          },
+          {
+            "id": "cmupui7jm00e4135f55zeu9ti",
+            "name": "Post Graduate Scholarship for GATE/GPAT Qualified Students for Pursuing M.Tech/M.E./M.Pharm-UGC "
+          },
+          {
+            "id": "cmupui7jm00e1135f6a68rxin",
+            "name": "Post-Graduate Scholarships for Professional Courses for SC/ST Candidates"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wv90045rhr0ovg0hxrv",
+            "name": "Merit·cum·Means Scholarships For Under Graduate Studies In Various Branches Of Agriculture And Animal Science Subjects"
+          },
+          {
+            "id": "cmupuih2f020w135fiaztclqh",
+            "name": "Haryana State Merit Scholarship Scheme"
+          },
+          {
+            "id": "cmupuih2901z7135frszdc0gz",
+            "name": "State Merit Scholarship to Under Graduate Girls Students"
+          },
+          {
+            "id": "cmups7wv7003prhr0zxwpy0ka",
+            "name": "Post Graduate Merit Scholarship Scheme For University Rank Holders At Under-Graduate Level Applicable"
+          },
+          {
+            "id": "cmupui7jx00gy135f94hazhpi",
+            "name": "Post-Matric Scholarship for SC students"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuiewe01v8135fq16af1zd",
+            "name": "Haryana Merit Cum Means Scheme For Minority"
+          },
+          {
+            "id": "cmups7wv90045rhr0ovg0hxrv",
+            "name": "Merit·cum·Means Scholarships For Under Graduate Studies In Various Branches Of Agriculture And Animal Science Subjects"
+          },
+          {
+            "id": "cmupuih2f020w135fiaztclqh",
+            "name": "Haryana State Merit Scholarship Scheme"
+          },
+          {
+            "id": "cmups7wvb004nrhr0q28857u0",
+            "name": "Maulana Azad National Fellowship For Minority Students"
+          },
+          {
+            "id": "cmups7wv2002brhr0ronzukfp",
+            "name": "National Means-cum-Merit Scholarship Scheme"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q17",
+      "query": "I need a low-interest loan to start a small shop.",
+      "state": "unknown",
+      "goldCount": 3,
+      "goldIds": [
+        "cmups7wv1001xrhr0d92m9g6e",
+        "cmups7wut0002rhr0qjeqqgvl",
+        "cmups7wve005erhr01a5hgop7"
+      ],
+      "goldNames": [
+        "Pradhan Mantri Mudra Yojana",
+        "Stand-Up India",
+        "Prime Minister's Employment Generation Programme"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.125,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.1480409554829326,
+            "mrr": 0.125,
+            "hits": 1
+          },
+          "ms": 21
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 282
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 294
+        },
+        "rerank": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 1226
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuih2l022g135fd5a2iyk8",
+            "name": "Self-Employment Scheme: Nana Vyavasay Mate Loan Yojana"
+          },
+          {
+            "id": "cmupuioel0364135f2fs3uus1",
+            "name": "Small Sales Centre Scheme"
+          },
+          {
+            "id": "cmups7wvq0081rhr0l8ilpixn",
+            "name": "Direct Loans For Business Enterprise"
+          },
+          {
+            "id": "cmupuij5z02hl135fi5rfuzv7",
+            "name": "Micro Finance Scheme for Self Help Groups (GTKVN)"
+          },
+          {
+            "id": "cmupuia40012q135ftg1t51zq",
+            "name": "Scheme for Small Business Owners of Scheduled Castes to Buy a Place of Business/Shop"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupuij5w02gl135f2cdbfg8d",
+            "name": " Self-Employment loan scheme for Minority Widows, Divorcees / Abandoned Women"
+          },
+          {
+            "id": "cmupuij6202ia135fghv6e36f",
+            "name": "Loan for Small Businesses (DAADC)"
+          },
+          {
+            "id": "cmupuij5l02e5135f4reffjar",
+            "name": "NEW SWARNIMA (Gopalak Nigam)"
+          },
+          {
+            "id": "cmupuij5x02gw135fa2vw3hs0",
+            "name": "Pashupalan (GBCDC)"
+          },
+          {
+            "id": "cmupui4vj001t135fl7mhjiol",
+            "name": "Chief Minister Divyangjan Empowerment Scheme (Sambal)"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuih2l022g135fd5a2iyk8",
+            "name": "Self-Employment Scheme: Nana Vyavasay Mate Loan Yojana"
+          },
+          {
+            "id": "cmupuij5z02hl135fi5rfuzv7",
+            "name": "Micro Finance Scheme for Self Help Groups (GTKVN)"
+          },
+          {
+            "id": "cmupuih2l022f135f4v137hge",
+            "name": "Self-Employment Scheme: Vahan Loan Sahay Yojana"
+          },
+          {
+            "id": "cmupuij5z02hh135f4yyw95bv",
+            "name": "Mahila Samriddhi Yojana (GTKVN)"
+          },
+          {
+            "id": "cmupuij6302ip135f8sl1vb4j",
+            "name": "Term Loan Scheme (GTKVN) "
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuij6202ia135fghv6e36f",
+            "name": "Loan for Small Businesses (DAADC)"
+          },
+          {
+            "id": "cmupuij6102i3135fy6e6qy7y",
+            "name": "Small Business (GBCDC)"
+          },
+          {
+            "id": "cmupuij5z02hh135f4yyw95bv",
+            "name": "Mahila Samriddhi Yojana (GTKVN)"
+          },
+          {
+            "id": "cmupuih2l022g135fd5a2iyk8",
+            "name": "Self-Employment Scheme: Nana Vyavasay Mate Loan Yojana"
+          },
+          {
+            "id": "cmupuij5z02hl135fi5rfuzv7",
+            "name": "Micro Finance Scheme for Self Help Groups (GTKVN)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q18",
+      "query": "I am a woman and need a self-employment loan to start a tailoring business.",
+      "state": "unknown",
+      "goldCount": 4,
+      "goldIds": [
+        "cmupuievp01od135fthzomji7",
+        "cmupuiew601t8135fzqsm0zki",
+        "cmupuioeh0356135frr10oibv",
+        "cmups7wv1001xrhr0d92m9g6e"
+      ],
+      "goldNames": [
+        "Mahila Samridhi Yojana (Maharashtra)",
+        "Mukhyamantri Mahila Udyami Yojana",
+        "Scheme Of Assistance To Women Entrepreneurs (Mahalir Udavi)",
+        "Pradhan Mantri Mudra Yojana"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.14285714285714285,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.13012668333070054,
+            "mrr": 0.14285714285714285,
+            "hits": 1
+          },
+          "ms": 27
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.15101961822780524,
+            "mrr": 0.2,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.15101961822780524,
+            "mrr": 0.2,
+            "hits": 1
+          },
+          "ms": 273
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.24630238874073,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.24630238874073,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "ms": 289
+        },
+        "rerank": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 1299
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuico501ii135f7yotlv25",
+            "name": "Women Self Employment Scheme"
+          },
+          {
+            "id": "cmupuih2l022g135fd5a2iyk8",
+            "name": "Self-Employment Scheme: Nana Vyavasay Mate Loan Yojana"
+          },
+          {
+            "id": "cmups7wwb00dirhr0qsrwj9ey",
+            "name": "Deen Dayal Upadhyaya Bunkar Yojana"
+          },
+          {
+            "id": "cmups7wv5002zrhr0cgyd7e6l",
+            "name": "Tejaswini-the Radiant"
+          },
+          {
+            "id": "cmupui4wo00dm135fumej9hee",
+            "name": "Soft Loan Scheme for Women Entrepreneurs"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui4wo00dm135fumej9hee",
+            "name": "Soft Loan Scheme for Women Entrepreneurs"
+          },
+          {
+            "id": "cmups7wvo007mrhr09jl1y0uo",
+            "name": "Mukhyamantri Mahila Utkarsh Yojana"
+          },
+          {
+            "id": "cmupuij5w02gl135f2cdbfg8d",
+            "name": " Self-Employment loan scheme for Minority Widows, Divorcees / Abandoned Women"
+          },
+          {
+            "id": "cmupuioeh034y135fi24klg07",
+            "name": "Scheme For Women Entrepreneurs Mahila Udyam Nidhi (MUN)"
+          },
+          {
+            "id": "cmupuioeh0356135frr10oibv",
+            "name": "Scheme Of Assistance To Women Entrepreneurs (Mahalir Udavi)"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupui4wo00dm135fumej9hee",
+            "name": "Soft Loan Scheme for Women Entrepreneurs"
+          },
+          {
+            "id": "cmupuioeh0356135frr10oibv",
+            "name": "Scheme Of Assistance To Women Entrepreneurs (Mahalir Udavi)"
+          },
+          {
+            "id": "cmupuievp01ob135fekt9oddh",
+            "name": "District Central Cooperative Banks and through its Branches: For Women Entrepreneurs"
+          },
+          {
+            "id": "cmups7wuo0000rhr0sqgk6053",
+            "name": "New Swarnima Scheme For Women"
+          },
+          {
+            "id": "cmupuij5l02e5135f4reffjar",
+            "name": "NEW SWARNIMA (Gopalak Nigam)"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuico501ii135f7yotlv25",
+            "name": "Women Self Employment Scheme"
+          },
+          {
+            "id": "cmupuij6002ho135fumae1045",
+            "name": "Mahila Samrudhhi Yojana (Gujarat Gopalak Vikas Nigam)"
+          },
+          {
+            "id": "cmups7wv5002zrhr0cgyd7e6l",
+            "name": "Tejaswini-the Radiant"
+          },
+          {
+            "id": "cmupuij6002hm135fpt3jn1np",
+            "name": "Mahila Samriddhi Yojana (for women only) GNTDNT"
+          },
+          {
+            "id": "cmvifnhgl000o1axdfwzd43jn",
+            "name": "Training Centre for Self Employment for Women"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q19",
+      "query": "I need financial assistance for the marriage of a poor girl in Delhi.",
+      "state": "delhi",
+      "goldCount": 3,
+      "goldIds": [
+        "cmups7wv7003hrhr0qfwfecuo",
+        "cmupuia450140135f5icg7tdl",
+        "cmupui4w3007j135f98ex4dxg"
+      ],
+      "goldNames": [
+        "Financial Assistance For The Marriage Of Daughters Of Poor Widows And Orphan Girls",
+        "Financial Assistance for Marriage for the Construction Workers",
+        "Widow Daughter Marriage Scheme"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9010126104210695,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 12
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.46927872602275644,
+            "mrr": 1,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.46927872602275644,
+            "mrr": 1,
+            "hits": 1
+          },
+          "ms": 209
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9010126104210695,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 211
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 1670
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupui4w3007j135f98ex4dxg",
+            "name": "Widow Daughter Marriage Scheme"
+          },
+          {
+            "id": "cmups7wv7003hrhr0qfwfecuo",
+            "name": "Financial Assistance For The Marriage Of Daughters Of Poor Widows And Orphan Girls"
+          },
+          {
+            "id": "cmups7wv7003irhr0gxdeyr6e",
+            "name": "Delhi Pension Scheme To Women In Distress (Widow Pension)"
+          },
+          {
+            "id": "cmupuih2r023y135fp6mdlf0o",
+            "name": "Incentive for Inter-Caste Marriage Scheme"
+          },
+          {
+            "id": "cmupuiqns03iz135fpzv2o01p",
+            "name": "Delhi Higher & Technical Education Support Scheme"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wv7003hrhr0qfwfecuo",
+            "name": "Financial Assistance For The Marriage Of Daughters Of Poor Widows And Orphan Girls"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wv7003hrhr0qfwfecuo",
+            "name": "Financial Assistance For The Marriage Of Daughters Of Poor Widows And Orphan Girls"
+          },
+          {
+            "id": "cmupui4w3007j135f98ex4dxg",
+            "name": "Widow Daughter Marriage Scheme"
+          },
+          {
+            "id": "cmups7wv7003irhr0gxdeyr6e",
+            "name": "Delhi Pension Scheme To Women In Distress (Widow Pension)"
+          },
+          {
+            "id": "cmupuih2r023y135fp6mdlf0o",
+            "name": "Incentive for Inter-Caste Marriage Scheme"
+          },
+          {
+            "id": "cmupuiqns03iz135fpzv2o01p",
+            "name": "Delhi Higher & Technical Education Support Scheme"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmups7wv7003hrhr0qfwfecuo",
+            "name": "Financial Assistance For The Marriage Of Daughters Of Poor Widows And Orphan Girls"
+          },
+          {
+            "id": "cmupui4w3007j135f98ex4dxg",
+            "name": "Widow Daughter Marriage Scheme"
+          },
+          {
+            "id": "cmupuia450140135f5icg7tdl",
+            "name": "Financial Assistance for Marriage for the Construction Workers"
+          },
+          {
+            "id": "cmupuij6e02lo135frqzgi284",
+            "name": "Financial Assistance for Marriage of Daughters of ESM/Remarriage of Widows"
+          },
+          {
+            "id": "cmupuiofg03fd135fezx2qhsf",
+            "name": "Delhi Lakhpati Bitiya Scheme"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q20",
+      "query": "My daughter is a poor student in Rajasthan and needs a free bicycle to travel to school.",
+      "state": "rajasthan",
+      "goldCount": 3,
+      "goldIds": [
+        "cmupuih34027n135fafjvzvio",
+        "cmupuih2d020b135fd87czpxt",
+        "cmupuih37028f135fjkw7hkjd"
+      ],
+      "goldNames": [
+        "Bicycle Distribution Scheme for Girl Students of Economically Weaker Section",
+        "Devnarayan Chhatra Cycle Scheme",
+        "Free Bicycle Distribution to Students of Vimukt, Ghumantu and Ardhghumantu Communities"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.3333333333333333,
+            "ndcg": 0.18154179253735267,
+            "mrr": 0.2,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.47084972088011423,
+            "mrr": 0.2,
+            "hits": 3
+          },
+          "ms": 18
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.14285714285714285,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.3044671974905181,
+            "mrr": 0.14285714285714285,
+            "hits": 2
+          },
+          "ms": 301
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.5307212739772434,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.6871475159848289,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "ms": 306
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7039180890341347,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.86034433104172,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 1605
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupui4vu004z135fzmouigvz",
+            "name": "Economic Help To Tribal Girls For Higher Education (Class 11 & 12)"
+          },
+          {
+            "id": "cmupuioey03a2135frslmlm2f",
+            "name": "Free Travel Facility for Tribal Girls Studying up to Class 8th in Scheduled Caste and Tribal Areas of the State"
+          },
+          {
+            "id": "cmupui4vx005u135f3uyrht9h",
+            "name": "Incentive To Girls"
+          },
+          {
+            "id": "cmupui4vv0053135fie1od2w4",
+            "name": "Economic Help To Tribal Girls For Higher Education (College Level)"
+          },
+          {
+            "id": "cmupuih2d020b135fd87czpxt",
+            "name": "Devnarayan Chhatra Cycle Scheme"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui7jo00ep135f02c3taue",
+            "name": "Scheme of Grant-in-Aid to Voluntary and other Organizations Working for Scheduled Castes"
+          },
+          {
+            "id": "cmxgj0w9b0002i2lqm0o1iz1o",
+            "name": "Free Cycle Distribution for Girls (For Class 9 Only Government School)"
+          },
+          {
+            "id": "cmups7wv2002brhr0ronzukfp",
+            "name": "National Means-cum-Merit Scholarship Scheme"
+          },
+          {
+            "id": "cmupuiqnx03kc135fyb1ungo4",
+            "name": "Financial Assistance for Education to the Wards of Beedi/Cine/IOMC/LSDM Workers – Pre & Post-Matric"
+          },
+          {
+            "id": "cmxgj0w9d000ni2lq8tioev29",
+            "name": "Scholarship for Ex-Soldier's Talented Daughters"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmxgj0w9b0002i2lqm0o1iz1o",
+            "name": "Free Cycle Distribution for Girls (For Class 9 Only Government School)"
+          },
+          {
+            "id": "cmupuih2d020b135fd87czpxt",
+            "name": "Devnarayan Chhatra Cycle Scheme"
+          },
+          {
+            "id": "cmupuih34027n135fafjvzvio",
+            "name": "Bicycle Distribution Scheme for Girl Students of Economically Weaker Section"
+          },
+          {
+            "id": "cmupui4vu004z135fzmouigvz",
+            "name": "Economic Help To Tribal Girls For Higher Education (Class 11 & 12)"
+          },
+          {
+            "id": "cmxgj0w9d000ni2lq8tioev29",
+            "name": "Scholarship for Ex-Soldier's Talented Daughters"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuih34027n135fafjvzvio",
+            "name": "Bicycle Distribution Scheme for Girl Students of Economically Weaker Section"
+          },
+          {
+            "id": "cmxgj0w9b0002i2lqm0o1iz1o",
+            "name": "Free Cycle Distribution for Girls (For Class 9 Only Government School)"
+          },
+          {
+            "id": "cmupuih2d020b135fd87czpxt",
+            "name": "Devnarayan Chhatra Cycle Scheme"
+          },
+          {
+            "id": "cmupuih35027x135fr23xb7r7",
+            "name": "Free Scooty Distribution for Girls (GEN-CATEGAORY-EWS)"
+          },
+          {
+            "id": "cmxgj0w9c000ci2lqg6w3tbbm",
+            "name": "Scooty Distribution Scheme for Meritorious Girl Students of the Economically Backward Class (EBC) of the General Category"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q21",
+      "query": "I need a working women's hostel facility in Puducherry.",
+      "state": "unknown",
+      "goldCount": 4,
+      "goldIds": [
+        "cmupui7kg00mc135futw52wz5",
+        "cmupuij5n02eq135f2auq2hby",
+        "cmupuia3k00xo135fu9gjur8p",
+        "cmupuij6o02oc135ff93mv5i5"
+      ],
+      "goldNames": [
+        "Government Hostel for Working Women/ Girl Students",
+        "Working Women Hostel",
+        "Government Working Women’s Hostel",
+        "Sakhi Niwas - Working Women's Hostel"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.6096199500078984,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.7486761295186739,
+            "mrr": 0.5,
+            "hits": 4
+          },
+          "ms": 21
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 4
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 4
+          },
+          "ms": 211
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 4
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 4
+          },
+          "ms": 222
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 4
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 4
+          },
+          "ms": 1359
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupui7ko00op135fwjpk0x3l",
+            "name": "Opening and Maintenance of Boys and Girls Hostels"
+          },
+          {
+            "id": "cmupui7kg00mc135futw52wz5",
+            "name": "Government Hostel for Working Women/ Girl Students"
+          },
+          {
+            "id": "cmupuij5n02eq135f2auq2hby",
+            "name": "Working Women Hostel"
+          },
+          {
+            "id": "cmupuij6o02oc135ff93mv5i5",
+            "name": "Sakhi Niwas - Working Women's Hostel"
+          },
+          {
+            "id": "cmupuih2u024v135f1dysjah3",
+            "name": "Construction of Hostels for OBC Boys and Girls"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupuij5n02eq135f2auq2hby",
+            "name": "Working Women Hostel"
+          },
+          {
+            "id": "cmupuia3k00xo135fu9gjur8p",
+            "name": "Government Working Women’s Hostel"
+          },
+          {
+            "id": "cmupuij6o02oc135ff93mv5i5",
+            "name": "Sakhi Niwas - Working Women's Hostel"
+          },
+          {
+            "id": "cmupui7kg00mc135futw52wz5",
+            "name": "Government Hostel for Working Women/ Girl Students"
+          },
+          {
+            "id": "cmupuiofh03fh135ftq7ptd27",
+            "name": "Welfare Services for Women"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuij5n02eq135f2auq2hby",
+            "name": "Working Women Hostel"
+          },
+          {
+            "id": "cmupui7kg00mc135futw52wz5",
+            "name": "Government Hostel for Working Women/ Girl Students"
+          },
+          {
+            "id": "cmupuij6o02oc135ff93mv5i5",
+            "name": "Sakhi Niwas - Working Women's Hostel"
+          },
+          {
+            "id": "cmupuia3k00xo135fu9gjur8p",
+            "name": "Government Working Women’s Hostel"
+          },
+          {
+            "id": "cmupui7ko00op135fwjpk0x3l",
+            "name": "Opening and Maintenance of Boys and Girls Hostels"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuij5n02eq135f2auq2hby",
+            "name": "Working Women Hostel"
+          },
+          {
+            "id": "cmupuij6o02oc135ff93mv5i5",
+            "name": "Sakhi Niwas - Working Women's Hostel"
+          },
+          {
+            "id": "cmupui7kg00mc135futw52wz5",
+            "name": "Government Hostel for Working Women/ Girl Students"
+          },
+          {
+            "id": "cmupuia3k00xo135fu9gjur8p",
+            "name": "Government Working Women’s Hostel"
+          },
+          {
+            "id": "cmupui7ko00op135fwjpk0x3l",
+            "name": "Opening and Maintenance of Boys and Girls Hostels"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q22",
+      "query": "I have 80% disability and need a monthly disability pension.",
+      "state": "unknown",
+      "goldCount": 4,
+      "goldIds": [
+        "cmups7wuv000mrhr0ywvyfg0z",
+        "cmupuih360288135fri7nrd8f",
+        "cmupuievn01np135f09dvkq8m",
+        "cmupuico801jg135fd7udauze"
+      ],
+      "goldNames": [
+        "Indira Gandhi National Disability Pension Scheme",
+        "Indira Gandhi National Disability Pension Scheme (Punjab)",
+        "Indira Gandhi National Disability Pension Scheme (Maharashtra)",
+        "Indira Gandhi National Disability Pension Scheme- Bihar"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 19
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.1,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.11284514134893527,
+            "mrr": 0.1,
+            "hits": 1
+          },
+          "ms": 479
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.16812753627111746,
+            "mrr": 0.25,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.16812753627111746,
+            "mrr": 0.25,
+            "hits": 1
+          },
+          "ms": 490
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.3191471544989227,
+            "mrr": 0.25,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.3191471544989227,
+            "mrr": 0.25,
+            "hits": 2
+          },
+          "ms": 1551
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuih2s024c135f16zz2b63",
+            "name": "Union Territory of Lakshadweep Pension Scheme for Specially Abled Persons"
+          },
+          {
+            "id": "cmupui7k900kf135fcf2q6il0",
+            "name": "Disability Pension - West Bengal"
+          },
+          {
+            "id": "cmupui4vr003t135fqelhugql",
+            "name": "Leprosy Pension Scheme"
+          },
+          {
+            "id": "cmups7wvl006qrhr0zq8ow4bv",
+            "name": "Pension To The Disabled Person"
+          },
+          {
+            "id": "cmupuico101hj135foddnw8se",
+            "name": "Social Security Pension Scheme"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupui7k900kf135fcf2q6il0",
+            "name": "Disability Pension - West Bengal"
+          },
+          {
+            "id": "cmupuico701j8135f7qe71gty",
+            "name": "Disability Pension and Ex-Gratia (K.B.O.C.W.W.B)"
+          },
+          {
+            "id": "cmupuia450142135f4o81y0xn",
+            "name": "Disability Pension for the Construction Workers"
+          },
+          {
+            "id": "cmups7wvz00airhr0t0lj0mi2",
+            "name": "Chief Minister's State Disability Pension Scheme - Sikkim"
+          },
+          {
+            "id": "cmupui4vy0069135ffpqyhlvd",
+            "name": "Disability Pension For Registered Worker (HBOCWWB)"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupui7k900kf135fcf2q6il0",
+            "name": "Disability Pension - West Bengal"
+          },
+          {
+            "id": "cmupuico701j8135f7qe71gty",
+            "name": "Disability Pension and Ex-Gratia (K.B.O.C.W.W.B)"
+          },
+          {
+            "id": "cmups7wvz00airhr0t0lj0mi2",
+            "name": "Chief Minister's State Disability Pension Scheme - Sikkim"
+          },
+          {
+            "id": "cmupuievn01np135f09dvkq8m",
+            "name": "Indira Gandhi National Disability Pension Scheme (Maharashtra)"
+          },
+          {
+            "id": "cmupuico501in135fbfkm0kp3",
+            "name": "Indira Gandhi National Disability Pension Scheme- Chhattisgarh"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuia3000s9135f5br2jltm",
+            "name": "60% and above Disability Allowances"
+          },
+          {
+            "id": "cmupuico501in135fbfkm0kp3",
+            "name": "Indira Gandhi National Disability Pension Scheme- Chhattisgarh"
+          },
+          {
+            "id": "cmupuicmq018x135f5cthrt1w",
+            "name": "Divyang Pension Scheme - Uttarakhand"
+          },
+          {
+            "id": "cmupuico801jg135fd7udauze",
+            "name": "Indira Gandhi National Disability Pension Scheme- Bihar"
+          },
+          {
+            "id": "cmupuih360288135fri7nrd8f",
+            "name": "Indira Gandhi National Disability Pension Scheme (Punjab)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q23",
+      "query": "I need an artificial limb and assistive devices for a person with disability.",
+      "state": "unknown",
+      "goldCount": 5,
+      "goldIds": [
+        "cmups7wv7003grhr0ol0oh9vn",
+        "cmupui4vr003v135f5zohjhhp",
+        "cmupuico501ij135f79xcs9in",
+        "cmupuico001ha135f8he0yzdq",
+        "cmupui7kr00pe135fd4rb429v"
+      ],
+      "goldNames": [
+        "Scheme Of Assistance To Disabled Persons For Purchase/Fitting Of Aids/Appliances",
+        "Artificial Limbs/Assistive Equipments Scheme",
+        "Artificial Limbs and Assistive Devices Supply Scheme",
+        "Disability Aids and Appliances - Telangana",
+        "Supply of Prosthetic Appliances to Differently Abled Persons"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.21398626473452756,
+            "mrr": 0.5,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.31608365985743925,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "ms": 24
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.5531464700081437,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.5531464700081437,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 249
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.4912596920895758,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.4912596920895758,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "ms": 260
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.4703652827859579,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.8,
+            "ndcg": 0.6932739806083636,
+            "mrr": 1,
+            "hits": 4
+          },
+          "ms": 1245
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuiofh03fm135fobu2ql92",
+            "name": "Welfare Services for Disabled Persons"
+          },
+          {
+            "id": "cmupui4vr003v135f5zohjhhp",
+            "name": "Artificial Limbs/Assistive Equipments Scheme"
+          },
+          {
+            "id": "cmupui4w6008h135fwotc2cku",
+            "name": "Scheme For Providing Assistive Devices To Differently Abled Persons"
+          },
+          {
+            "id": "cmupuia45013x135fyn49h7fb",
+            "name": "Prosthetic Aid and Appliances for Person with Disabilities"
+          },
+          {
+            "id": "cmupuih2n0232135fytzgmrus",
+            "name": "Assistance to Persons with Disabilities for Purchase/Fitting of Artificial Limbs/Appliances"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wv7003grhr0ol0oh9vn",
+            "name": "Scheme Of Assistance To Disabled Persons For Purchase/Fitting Of Aids/Appliances"
+          },
+          {
+            "id": "cmupuico501ij135f79xcs9in",
+            "name": "Artificial Limbs and Assistive Devices Supply Scheme"
+          },
+          {
+            "id": "cmupui4w6008h135fwotc2cku",
+            "name": "Scheme For Providing Assistive Devices To Differently Abled Persons"
+          },
+          {
+            "id": "cmupuicn401b4135fkmd52840",
+            "name": "Financial Assistive Devices for Persons with Disabilities"
+          },
+          {
+            "id": "cmupuia48014s135fkdbdefrw",
+            "name": "Modular Functional Artificial Limbs"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupui4w6008h135fwotc2cku",
+            "name": "Scheme For Providing Assistive Devices To Differently Abled Persons"
+          },
+          {
+            "id": "cmups7wv7003grhr0ol0oh9vn",
+            "name": "Scheme Of Assistance To Disabled Persons For Purchase/Fitting Of Aids/Appliances"
+          },
+          {
+            "id": "cmupuicn401b4135fkmd52840",
+            "name": "Financial Assistive Devices for Persons with Disabilities"
+          },
+          {
+            "id": "cmupui4vr003v135f5zohjhhp",
+            "name": "Artificial Limbs/Assistive Equipments Scheme"
+          },
+          {
+            "id": "cmupuico501ij135f79xcs9in",
+            "name": "Artificial Limbs and Assistive Devices Supply Scheme"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuico501ij135f79xcs9in",
+            "name": "Artificial Limbs and Assistive Devices Supply Scheme"
+          },
+          {
+            "id": "cmupuih2n0232135fytzgmrus",
+            "name": "Assistance to Persons with Disabilities for Purchase/Fitting of Artificial Limbs/Appliances"
+          },
+          {
+            "id": "cmups7wwb00dlrhr0fv96nlpc",
+            "name": "Prosthetic Aid Scheme"
+          },
+          {
+            "id": "cmupuiof103b0135f1n23r1jk",
+            "name": "Assistance to Disabled  for Purchase of Aids and Appliances"
+          },
+          {
+            "id": "cmupuico001ha135f8he0yzdq",
+            "name": "Disability Aids and Appliances - Telangana"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q24",
+      "query": "My husband was a fisherman in Gujarat and died in an accident at sea. I need financial assistance.",
+      "state": "gujarat",
+      "goldCount": 3,
+      "goldIds": [
+        "cmupuih2s024g135fu8qdig8f",
+        "cmupuij6h02mj135fz62k2pvp",
+        "cmups7wvc004xrhr0e7yr2rmv"
+      ],
+      "goldNames": [
+        "Fishermen Accident Relief Scheme",
+        "Group Accident Insurance Scheme under PMMSY: Accidental death or Permanent Total Disability Gujarat",
+        "Pradhan Mantri Matsya Sampada Yojana"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6713860725233041,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6713860725233041,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 15
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6713860725233041,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.6713860725233041,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 193
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 196
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 1306
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuih2s024g135fu8qdig8f",
+            "name": "Fishermen Accident Relief Scheme"
+          },
+          {
+            "id": "cmupuij6102i6135fd775xzcq",
+            "name": "National Family Benefit Scheme - Gujarat"
+          },
+          {
+            "id": "cmupuia3p00zb135ftrte94yy",
+            "name": "Accidental Death Assistance Scheme- Gujarat Labour Welfare Board"
+          },
+          {
+            "id": "cmupuij6h02mj135fz62k2pvp",
+            "name": "Group Accident Insurance Scheme under PMMSY: Accidental death or Permanent Total Disability Gujarat"
+          },
+          {
+            "id": "cmupuia3i00x9135foz7z6e1v",
+            "name": "Funeral Assistance Scheme (GBOCWWB)"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupuij6h02mj135fz62k2pvp",
+            "name": "Group Accident Insurance Scheme under PMMSY: Accidental death or Permanent Total Disability Gujarat"
+          },
+          {
+            "id": "cmupuij6h02mm135f722m5fv0",
+            "name": "Group Accident Insurance Scheme under PMMSY: Medical Treatment - Gujarat"
+          },
+          {
+            "id": "cmupuij6h02ml135f30j88zhj",
+            "name": "Group Accident Insurance Scheme under PMMSY: Permanent Partial Disability Gujarat"
+          },
+          {
+            "id": "cmupuih2s024g135fu8qdig8f",
+            "name": "Fishermen Accident Relief Scheme"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuih2s024g135fu8qdig8f",
+            "name": "Fishermen Accident Relief Scheme"
+          },
+          {
+            "id": "cmupuij6h02mj135fz62k2pvp",
+            "name": "Group Accident Insurance Scheme under PMMSY: Accidental death or Permanent Total Disability Gujarat"
+          },
+          {
+            "id": "cmupuij6h02mm135f722m5fv0",
+            "name": "Group Accident Insurance Scheme under PMMSY: Medical Treatment - Gujarat"
+          },
+          {
+            "id": "cmupuij6h02ml135f30j88zhj",
+            "name": "Group Accident Insurance Scheme under PMMSY: Permanent Partial Disability Gujarat"
+          },
+          {
+            "id": "cmupuij6102i6135fd775xzcq",
+            "name": "National Family Benefit Scheme - Gujarat"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuij6h02mj135fz62k2pvp",
+            "name": "Group Accident Insurance Scheme under PMMSY: Accidental death or Permanent Total Disability Gujarat"
+          },
+          {
+            "id": "cmupuih2s024g135fu8qdig8f",
+            "name": "Fishermen Accident Relief Scheme"
+          },
+          {
+            "id": "cmupuij6h02mm135f722m5fv0",
+            "name": "Group Accident Insurance Scheme under PMMSY: Medical Treatment - Gujarat"
+          },
+          {
+            "id": "cmupuij6h02ml135f30j88zhj",
+            "name": "Group Accident Insurance Scheme under PMMSY: Permanent Partial Disability Gujarat"
+          },
+          {
+            "id": "cmupuia3p00zb135ftrte94yy",
+            "name": "Accidental Death Assistance Scheme- Gujarat Labour Welfare Board"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q25",
+      "query": "I need a loan to buy a buffalo and set up a small dairy farm.",
+      "state": "unknown",
+      "goldCount": 4,
+      "goldIds": [
+        "cmupuils702uf135f789jr8np",
+        "cmupui4vo0032135fmbpeiqah",
+        "cmupuilrz02sf135fln9moayq",
+        "cmupuicmx019w135fs2g7wij1"
+      ],
+      "goldNames": [
+        "Kisan Credit Card (Pashupalan)",
+        "Scheme For Subsidy On Interest For Establishment Of 1 To 20 Milch Animal Farm",
+        "Mahila Dairy Vikas Pariyojana - Uttarakhand",
+        "Scheme for Establishment of Hi-Tech and Mini Dairy Units under Mukhya Mantri Antyodaya Parivaar Utthan Yojana"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.1111111111111111,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.11751610475642714,
+            "mrr": 0.1111111111111111,
+            "hits": 1
+          },
+          "ms": 24
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.19519002499605084,
+            "mrr": 0.3333333333333333,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.19519002499605084,
+            "mrr": 0.3333333333333333,
+            "hits": 1
+          },
+          "ms": 249
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.1,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.11284514134893527,
+            "mrr": 0.1,
+            "hits": 1
+          },
+          "ms": 262
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.25,
+            "ndcg": 0.15101961822780524,
+            "mrr": 0.2,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.5,
+            "ndcg": 0.2685357229842324,
+            "mrr": 0.2,
+            "hits": 2
+          },
+          "ms": 1717
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuih2v0255135fkgcp4hxf",
+            "name": "Establishment of 1 to 20 Milch Animal Farm"
+          },
+          {
+            "id": "cmupuievq01om135fyh8rl5mw",
+            "name": "Primary Cooperative Agriculture and Rural Development Bank: For Animal Husbandry"
+          },
+          {
+            "id": "cmupuih33027b135f8icb0b2q",
+            "name": "To Provide Interest Subvention to Animal Husbandry of the State at the Rate of 4% to the Beneficiaries Kisan Credit Card"
+          },
+          {
+            "id": "cmupuih2v0254135fuabmjktn",
+            "name": "Establishment of 12 Milch Animal Farm"
+          },
+          {
+            "id": "cmupuilrz02sb135f788zbsv4",
+            "name": "Rajya Samekit Sahkari Vikas Yojana - Ganga Gaay Mahila Dairy Yojana"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wvc004urhr01bnu9gcr",
+            "name": "Kisan Credit Card"
+          },
+          {
+            "id": "cmupuih33027b135f8icb0b2q",
+            "name": "To Provide Interest Subvention to Animal Husbandry of the State at the Rate of 4% to the Beneficiaries Kisan Credit Card"
+          },
+          {
+            "id": "cmupuils702uf135f789jr8np",
+            "name": "Kisan Credit Card (Pashupalan)"
+          },
+          {
+            "id": "cmupuioeh0354135frwb7cniw",
+            "name": "Kisan Credit Card Scheme for Fisheries- Chief Minister Fishermen Prosperity Scheme"
+          },
+          {
+            "id": "cmups7wwc00dvrhr083gwto4b",
+            "name": "Chief Minister's Krishi Rinn Yojana"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuih33027b135f8icb0b2q",
+            "name": "To Provide Interest Subvention to Animal Husbandry of the State at the Rate of 4% to the Beneficiaries Kisan Credit Card"
+          },
+          {
+            "id": "cmupuievq01om135fyh8rl5mw",
+            "name": "Primary Cooperative Agriculture and Rural Development Bank: For Animal Husbandry"
+          },
+          {
+            "id": "cmups7wwc00dvrhr083gwto4b",
+            "name": "Chief Minister's Krishi Rinn Yojana"
+          },
+          {
+            "id": "cmupuicmx019v135fzku52ag0",
+            "name": "Scheme for Establishment of Hi-Tech and Mini Dairy Units"
+          },
+          {
+            "id": "cmupuilrz02sb135f788zbsv4",
+            "name": "Rajya Samekit Sahkari Vikas Yojana - Ganga Gaay Mahila Dairy Yojana"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuij6302im135f016vsmh2",
+            "name": "Pashu Palan Yojana (GTKVN)"
+          },
+          {
+            "id": "cmupuih33027b135f8icb0b2q",
+            "name": "To Provide Interest Subvention to Animal Husbandry of the State at the Rate of 4% to the Beneficiaries Kisan Credit Card"
+          },
+          {
+            "id": "cmupuih2v0255135fkgcp4hxf",
+            "name": "Establishment of 1 to 20 Milch Animal Farm"
+          },
+          {
+            "id": "cmupuievq01om135fyh8rl5mw",
+            "name": "Primary Cooperative Agriculture and Rural Development Bank: For Animal Husbandry"
+          },
+          {
+            "id": "cmupuils702uf135f789jr8np",
+            "name": "Kisan Credit Card (Pashupalan)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q26",
+      "query": "I am a poor woman and need an LPG gas connection for my household.",
+      "state": "unknown",
+      "goldCount": 2,
+      "goldIds": [
+        "cmups7wv0001prhr0bgkyna3t",
+        "cmupui4w20076135fskdzj2l1"
+      ],
+      "goldNames": [
+        "Pradhan Mantri Ujjwala Yojana",
+        "Pradhan Mantri Ujjwala Yojana 2.0"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9197207891481876,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9197207891481876,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 27
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 306
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9197207891481876,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9197207891481876,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 322
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 2
+          },
+          "ms": 1443
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7wv0001prhr0bgkyna3t",
+            "name": "Pradhan Mantri Ujjwala Yojana"
+          },
+          {
+            "id": "cmups7wvl006wrhr0foejv6rj",
+            "name": "Mukhya Mantri Grihini Suvidha Yojana"
+          },
+          {
+            "id": "cmupui4w20076135fskdzj2l1",
+            "name": "Pradhan Mantri Ujjwala Yojana 2.0"
+          },
+          {
+            "id": "cmups7wv90042rhr0cb4m5l3y",
+            "name": "Pratyaksh Hanstantrit Labh / Direct Benefits Transfer For LPG"
+          },
+          {
+            "id": "cmupuioed033x135fn9kobvyz",
+            "name": "Water Connection for ₹100 to BPL/Poor Families Residing in Urban Areas of Uttarakhand"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wv0001prhr0bgkyna3t",
+            "name": "Pradhan Mantri Ujjwala Yojana"
+          },
+          {
+            "id": "cmupui4w20076135fskdzj2l1",
+            "name": "Pradhan Mantri Ujjwala Yojana 2.0"
+          },
+          {
+            "id": "cmups7wvl006wrhr0foejv6rj",
+            "name": "Mukhya Mantri Grihini Suvidha Yojana"
+          },
+          {
+            "id": "cmupuiew901tz135fczynmmzw",
+            "name": "Shaheed Gram Vikas Yojana"
+          },
+          {
+            "id": "cmups7wv10024rhr0gqafk554",
+            "name": "Pradhan Mantri Awaas Yojana - Gramin"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wv0001prhr0bgkyna3t",
+            "name": "Pradhan Mantri Ujjwala Yojana"
+          },
+          {
+            "id": "cmups7wvl006wrhr0foejv6rj",
+            "name": "Mukhya Mantri Grihini Suvidha Yojana"
+          },
+          {
+            "id": "cmupui4w20076135fskdzj2l1",
+            "name": "Pradhan Mantri Ujjwala Yojana 2.0"
+          },
+          {
+            "id": "cmups7wv90042rhr0cb4m5l3y",
+            "name": "Pratyaksh Hanstantrit Labh / Direct Benefits Transfer For LPG"
+          },
+          {
+            "id": "cmupuiew901tz135fczynmmzw",
+            "name": "Shaheed Gram Vikas Yojana"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmups7wv0001prhr0bgkyna3t",
+            "name": "Pradhan Mantri Ujjwala Yojana"
+          },
+          {
+            "id": "cmupui4w20076135fskdzj2l1",
+            "name": "Pradhan Mantri Ujjwala Yojana 2.0"
+          },
+          {
+            "id": "cmups7wvl006wrhr0foejv6rj",
+            "name": "Mukhya Mantri Grihini Suvidha Yojana"
+          },
+          {
+            "id": "cmupuico301i1135fivl2m1lr",
+            "name": "Mata Shabri Mahila Sashktikaran Yojana"
+          },
+          {
+            "id": "cmupuij6o02of135f9oja0l73",
+            "name": "Janani Suraksha Yojana (JSY)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q27",
+      "query": "My family has a BPL ration card in Rajasthan and we need cheap wheat and food grain.",
+      "state": "rajasthan",
+      "goldCount": 3,
+      "goldIds": [
+        "cmupuioff03er135fxmw2b4r4",
+        "cmupuiqnu03jm135fxv3tyeki",
+        "cmups7wuy0017rhr03wdg9lco"
+      ],
+      "goldNames": [
+        "Wheat at One Rupee per KG Scheme (NFSA)",
+        "National Food Security Scheme-Rajasthan",
+        "Pradhan Mantri Garib Kalyan Anna Yojana"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.5307212739772434,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.5307212739772434,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "ms": 14
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.49818925746641285,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.6546154994739983,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "ms": 252
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.5307212739772434,
+            "mrr": 0.5,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.6978817289434457,
+            "mrr": 0.5,
+            "hits": 3
+          },
+          "ms": 254
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.6666666666666666,
+            "ndcg": 0.7653606369886217,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9325210919548239,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 1281
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuia3i00x4135fsnpw7wkc",
+            "name": "Khadya Suraksha Yojana"
+          },
+          {
+            "id": "cmupuioff03er135fxmw2b4r4",
+            "name": "Wheat at One Rupee per KG Scheme (NFSA)"
+          },
+          {
+            "id": "cmupuiqnu03jm135fxv3tyeki",
+            "name": "National Food Security Scheme-Rajasthan"
+          },
+          {
+            "id": "cmups7wuz001erhr05t6bzvil",
+            "name": "One Nation One Ration Card"
+          },
+          {
+            "id": "cmupuilsv030u135fdffn5umo",
+            "name": "Mukhya Mantri Hamari Betiyan Yojana-BPL"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wuz001erhr05t6bzvil",
+            "name": "One Nation One Ration Card"
+          },
+          {
+            "id": "cmupuiqnu03jm135fxv3tyeki",
+            "name": "National Food Security Scheme-Rajasthan"
+          },
+          {
+            "id": "cmupui4wk00cn135fgfscst5w",
+            "name": "National Food Security Mission NFSM"
+          },
+          {
+            "id": "cmupuioff03er135fxmw2b4r4",
+            "name": "Wheat at One Rupee per KG Scheme (NFSA)"
+          },
+          {
+            "id": "cmups7wv1001wrhr0rtb1knqc",
+            "name": "Pradhan Mantri Matru Vandana Yojana"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7wuz001erhr05t6bzvil",
+            "name": "One Nation One Ration Card"
+          },
+          {
+            "id": "cmupuiqnu03jm135fxv3tyeki",
+            "name": "National Food Security Scheme-Rajasthan"
+          },
+          {
+            "id": "cmupuioff03er135fxmw2b4r4",
+            "name": "Wheat at One Rupee per KG Scheme (NFSA)"
+          },
+          {
+            "id": "cmupuia3i00x4135fsnpw7wkc",
+            "name": "Khadya Suraksha Yojana"
+          },
+          {
+            "id": "cmupui4wk00cn135fgfscst5w",
+            "name": "National Food Security Mission NFSM"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuioff03er135fxmw2b4r4",
+            "name": "Wheat at One Rupee per KG Scheme (NFSA)"
+          },
+          {
+            "id": "cmupuiqnu03jm135fxv3tyeki",
+            "name": "National Food Security Scheme-Rajasthan"
+          },
+          {
+            "id": "cmupuia3i00x4135fsnpw7wkc",
+            "name": "Khadya Suraksha Yojana"
+          },
+          {
+            "id": "cmupuih2m022v135fx4xgwc9x",
+            "name": "Aastha Yojana"
+          },
+          {
+            "id": "cmups7wuz001erhr05t6bzvil",
+            "name": "One Nation One Ration Card"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q28",
+      "query": "I am a construction worker and need education assistance for my children.",
+      "state": "unknown",
+      "goldCount": 5,
+      "goldIds": [
+        "cmupuia47014l135foqdkl3g5",
+        "cmupuilsq02zm135f0d7rcw1o",
+        "cmupuicnx01gf135feqlf1p0t",
+        "cmupuicnk01dr135f9aj5ouyz",
+        "cmupuia3d00vq135fw0wv1bk7"
+      ],
+      "goldNames": [
+        "Education Assistance for the Construction Workers",
+        "Education Assistance Scholarship for the Children of Madhya Pradesh Building and Other Construction Workers: Classes 1 to 12",
+        "Financial Assistance for Education of Children of Registered Construction Worker",
+        "Financial Assistance for Education for the Construction Workers",
+        "Educational Assistance (Scheme for the Pre-Matric and Post-Matric Scholarship to Children of Construction Workers Registered with the MBOCWWB)"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0.14285714285714285,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.11305340175787204,
+            "mrr": 0.14285714285714285,
+            "hits": 1
+          },
+          "ms": 39
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.4,
+            "ndcg": 0.5087403079104241,
+            "mrr": 1,
+            "hits": 2
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.6295516106099184,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 314
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.2,
+            "ndcg": 0.16958010263680806,
+            "mrr": 0.3333333333333333,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.6,
+            "ndcg": 0.3806727902260371,
+            "mrr": 0.3333333333333333,
+            "hits": 3
+          },
+          "ms": 329
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.8,
+            "ndcg": 0.8687949224876582,
+            "mrr": 1,
+            "hits": 4
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.8,
+            "ndcg": 0.8687949224876582,
+            "mrr": 1,
+            "hits": 4
+          },
+          "ms": 1474
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmupuia460147135f8lri6q7y",
+            "name": "Son/Daughter Education Assistance (UKBOCWWB)"
+          },
+          {
+            "id": "cmupuievq01os135fx30umist",
+            "name": "Educational Assistance to the Children of the Registered Worker Studying in 11th and 12th Standard"
+          },
+          {
+            "id": "cmupuievr01ot135f36x4skvt",
+            "name": "Educational Assistance for Degree Course"
+          },
+          {
+            "id": "cmupuievo01nw135f7594x8ju",
+            "name": "Educational Assistance to the Children Studying in 1st to 7th and 8th to 10th Class"
+          },
+          {
+            "id": "cmupuievg01lr135f9cotyz0f",
+            "name": "Providing Scholarships to Children of BOC Workers"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmupuia3d00vq135fw0wv1bk7",
+            "name": "Educational Assistance (Scheme for the Pre-Matric and Post-Matric Scholarship to Children of Construction Workers Registered with the MBOCWWB)"
+          },
+          {
+            "id": "cmupuievg01lr135f9cotyz0f",
+            "name": "Providing Scholarships to Children of BOC Workers"
+          },
+          {
+            "id": "cmupuicnx01gf135feqlf1p0t",
+            "name": "Financial Assistance for Education of Children of Registered Construction Worker"
+          },
+          {
+            "id": "cmupui7jr00ff135folxc2t27",
+            "name": "Scholarship Scheme for Girl Children of Jute Mills / MSMEs Workers "
+          },
+          {
+            "id": "cmupuicmj017p135fezg19bed",
+            "name": "Scholarship Scheme for Worker's Children- Haryana Labour Welfare Board"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmupuievg01lr135f9cotyz0f",
+            "name": "Providing Scholarships to Children of BOC Workers"
+          },
+          {
+            "id": "cmupuia460147135f8lri6q7y",
+            "name": "Son/Daughter Education Assistance (UKBOCWWB)"
+          },
+          {
+            "id": "cmupuilsq02zm135f0d7rcw1o",
+            "name": "Education Assistance Scholarship for the Children of Madhya Pradesh Building and Other Construction Workers: Classes 1 to 12"
+          },
+          {
+            "id": "cmupuievq01os135fx30umist",
+            "name": "Educational Assistance to the Children of the Registered Worker Studying in 11th and 12th Standard"
+          },
+          {
+            "id": "cmupuicml0186135fw49uu0h4",
+            "name": "Incentives for Meritorious Children (Students) of Workers (10th and 12th Class) (HBOCWWB)"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuicnx01gf135feqlf1p0t",
+            "name": "Financial Assistance for Education of Children of Registered Construction Worker"
+          },
+          {
+            "id": "cmupuia3d00vq135fw0wv1bk7",
+            "name": "Educational Assistance (Scheme for the Pre-Matric and Post-Matric Scholarship to Children of Construction Workers Registered with the MBOCWWB)"
+          },
+          {
+            "id": "cmupuilsq02zm135f0d7rcw1o",
+            "name": "Education Assistance Scholarship for the Children of Madhya Pradesh Building and Other Construction Workers: Classes 1 to 12"
+          },
+          {
+            "id": "cmupuia47014l135foqdkl3g5",
+            "name": "Education Assistance for the Construction Workers"
+          },
+          {
+            "id": "cmupuia3j00xi135fbam8dzjf",
+            "name": "Education Assistance/Ph.D Scheme (GBOCWWB)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q29",
+      "query": "I work in a beedi factory and need a scholarship for my children's education.",
+      "state": "unknown",
+      "goldCount": 1,
+      "goldIds": [
+        "cmupuiqnx03kc135fyb1ungo4"
+      ],
+      "goldNames": [
+        "Financial Assistance for Education to the Wards of Beedi/Cine/IOMC/LSDM Workers – Pre & Post-Matric"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 23
+        },
+        "keyword": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 273
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "at10": {
+            "hit": 0,
+            "recall": 0,
+            "ndcg": 0,
+            "mrr": 0,
+            "hits": 0
+          },
+          "ms": 285
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 1
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 1,
+            "mrr": 1,
+            "hits": 1
+          },
+          "ms": 1422
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7ww300blrhr04s82k53s",
+            "name": "Border Areas Scholarship"
+          },
+          {
+            "id": "cmupuievg01lr135f9cotyz0f",
+            "name": "Providing Scholarships to Children of BOC Workers"
+          },
+          {
+            "id": "cmups7ww600c3rhr0xnvnmhna",
+            "name": "Scholarships For Higher Education Abroad To Meritorious Boys And Girls From Open Category"
+          },
+          {
+            "id": "cmupuilsd02w4135fn8as4i9w",
+            "name": "Monsanto Scholarship (M.Sc. Agriculture Science and Agriculture Biotechnology)"
+          },
+          {
+            "id": "cmupuia3w0119135fmv9asqy9",
+            "name": "Special Scholarship to SC Students in Selected Schools"
+          }
+        ],
+        "keyword": [],
+        "hybrid": [
+          {
+            "id": "cmups7ww300blrhr04s82k53s",
+            "name": "Border Areas Scholarship"
+          },
+          {
+            "id": "cmupuievg01lr135f9cotyz0f",
+            "name": "Providing Scholarships to Children of BOC Workers"
+          },
+          {
+            "id": "cmups7ww600c3rhr0xnvnmhna",
+            "name": "Scholarships For Higher Education Abroad To Meritorious Boys And Girls From Open Category"
+          },
+          {
+            "id": "cmupuilsd02w4135fn8as4i9w",
+            "name": "Monsanto Scholarship (M.Sc. Agriculture Science and Agriculture Biotechnology)"
+          },
+          {
+            "id": "cmupuia3w0119135fmv9asqy9",
+            "name": "Special Scholarship to SC Students in Selected Schools"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupuiqnx03kc135fyb1ungo4",
+            "name": "Financial Assistance for Education to the Wards of Beedi/Cine/IOMC/LSDM Workers – Pre & Post-Matric"
+          },
+          {
+            "id": "cmupuilsq02zm135f0d7rcw1o",
+            "name": "Education Assistance Scholarship for the Children of Madhya Pradesh Building and Other Construction Workers: Classes 1 to 12"
+          },
+          {
+            "id": "cmupui7ki00mu135f67l9l6h6",
+            "name": "Scholarship to the Ward of Beneficiary (CBOCWWB)"
+          },
+          {
+            "id": "cmupuievq01os135fx30umist",
+            "name": "Educational Assistance to the Children of the Registered Worker Studying in 11th and 12th Standard"
+          },
+          {
+            "id": "cmupuia40012k135fn0udnopo",
+            "name": "Scheme for Award of Scholarships to School or College-Going Children of Employees/Industrial Employees in Various Establishments"
+          }
+        ]
+      }
+    },
+    {
+      "id": "q30",
+      "query": "I am an educated unemployed youth and need an unemployment allowance.",
+      "state": "unknown",
+      "goldCount": 4,
+      "goldIds": [
+        "cmupui4w9009e135fyhofu7hx",
+        "cmups7ww800ctrhr0obdi65ua",
+        "cmups7wvs008mrhr0gkq7w2x1",
+        "cmups7ww700cerhr0g4hszw7a"
+      ],
+      "goldNames": [
+        "Unemployment Allowance for the Educated Unemployed Youth Scheme",
+        "Unemployment Allowance",
+        "Berojgari Bhatta Yojna",
+        "Unemployment Allowance Scheme"
+      ],
+      "metrics": {
+        "vector": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.8048099750039491,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9349366583346498,
+            "mrr": 1,
+            "hits": 4
+          },
+          "ms": 28
+        },
+        "keyword": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.8318724637288826,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.8318724637288826,
+            "mrr": 1,
+            "hits": 3
+          },
+          "ms": 271
+        },
+        "hybrid": {
+          "at5": {
+            "hit": 1,
+            "recall": 0.75,
+            "ndcg": 0.8318724637288826,
+            "mrr": 1,
+            "hits": 3
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9550236580992476,
+            "mrr": 1,
+            "hits": 4
+          },
+          "ms": 286
+        },
+        "rerank": {
+          "at5": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9828920819566879,
+            "mrr": 1,
+            "hits": 4
+          },
+          "at10": {
+            "hit": 1,
+            "recall": 1,
+            "ndcg": 0.9828920819566879,
+            "mrr": 1,
+            "hits": 4
+          },
+          "ms": 1865
+        }
+      },
+      "top5": {
+        "vector": [
+          {
+            "id": "cmups7ww800ctrhr0obdi65ua",
+            "name": "Unemployment Allowance"
+          },
+          {
+            "id": "cmups7ww700cerhr0g4hszw7a",
+            "name": "Unemployment Allowance Scheme"
+          },
+          {
+            "id": "cmupui4vm002i135fn98wp2hb",
+            "name": "Mukhyamantri Nischay Swayam Sahayata Bhatta Yojna"
+          },
+          {
+            "id": "cmupui4w9009e135fyhofu7hx",
+            "name": "Unemployment Allowance for the Educated Unemployed Youth Scheme"
+          },
+          {
+            "id": "cmups7ww800cmrhr0roig3rhh",
+            "name": "Skill Development Allowance Scheme"
+          }
+        ],
+        "keyword": [
+          {
+            "id": "cmups7wvs008mrhr0gkq7w2x1",
+            "name": "Berojgari Bhatta Yojna"
+          },
+          {
+            "id": "cmupui4w9009e135fyhofu7hx",
+            "name": "Unemployment Allowance for the Educated Unemployed Youth Scheme"
+          },
+          {
+            "id": "cmups7ww700cerhr0g4hszw7a",
+            "name": "Unemployment Allowance Scheme"
+          },
+          {
+            "id": "cmups7ww800cmrhr0roig3rhh",
+            "name": "Skill Development Allowance Scheme"
+          },
+          {
+            "id": "cmxgj0w9b0006i2lqhtl26evq",
+            "name": "Kushal Yuva Program-Bihar"
+          }
+        ],
+        "hybrid": [
+          {
+            "id": "cmups7ww700cerhr0g4hszw7a",
+            "name": "Unemployment Allowance Scheme"
+          },
+          {
+            "id": "cmupui4w9009e135fyhofu7hx",
+            "name": "Unemployment Allowance for the Educated Unemployed Youth Scheme"
+          },
+          {
+            "id": "cmups7wvs008mrhr0gkq7w2x1",
+            "name": "Berojgari Bhatta Yojna"
+          },
+          {
+            "id": "cmupui4vm002i135fn98wp2hb",
+            "name": "Mukhyamantri Nischay Swayam Sahayata Bhatta Yojna"
+          },
+          {
+            "id": "cmups7ww800cmrhr0roig3rhh",
+            "name": "Skill Development Allowance Scheme"
+          }
+        ],
+        "rerank": [
+          {
+            "id": "cmupui4w9009e135fyhofu7hx",
+            "name": "Unemployment Allowance for the Educated Unemployed Youth Scheme"
+          },
+          {
+            "id": "cmups7ww700cerhr0g4hszw7a",
+            "name": "Unemployment Allowance Scheme"
+          },
+          {
+            "id": "cmups7wvs008mrhr0gkq7w2x1",
+            "name": "Berojgari Bhatta Yojna"
+          },
+          {
+            "id": "cmups7ww800cmrhr0roig3rhh",
+            "name": "Skill Development Allowance Scheme"
+          },
+          {
+            "id": "cmups7ww800ctrhr0obdi65ua",
+            "name": "Unemployment Allowance"
+          }
+        ]
+      }
+    }
+  ]
+}

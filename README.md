@@ -153,6 +153,23 @@ Before returning recommendations, the system also performs:
 
 The system returns up to 20 recommendations, or fewer when the shortlist is smaller.
 
+### 7. Retrieval Quality
+
+The pipeline is measured against 30 hand-labelled queries over the 5,276 active schemes in the catalogue (2026-12-10). Each query has a frozen profile, so the benchmark isolates retrieval and never calls Groq. The eval reuses the production state filter, vector ranking, keyword search, RRF, and reranker through shared modules rather than reimplementing them.
+
+Results at top 5 (macro average over queries):
+
+| Configuration | Hit@5 | Recall@5 | MRR@10 | nDCG@5 | Mean ms |
+|---|---|---|---|---|---|
+| Embeddings only | 73.3% | 44.3% | 0.563 | 0.424 | 21 |
+| Keyword only | 66.7% | 37.4% | 0.535 | 0.370 | 362 |
+| Hybrid RRF | 80.0% | 49.9% | 0.589 | 0.464 | 370 |
+| Hybrid RRF + cross-encoder | **93.3%** | **61.2%** | **0.744** | **0.598** | 1,744 |
+
+Reranking raises top-5 recall from 44.3% to 61.2% (+16.8 points) and Hit@5 from 73.3% to 93.3% (+20.0 points) over embeddings alone. Top-10 recall is 78.8%. The cost is latency: the cross-encoder adds roughly 1.4 seconds per query on this machine.
+
+The numbers are reproducible with `npm run eval:retrieval` in `server/` against a populated database; the runner writes `server/eval/results/retrieval-latest.json` with per-query rankings. Labels are keyed by `externalId`, so they survive scheme ID changes.
+
 ## Data Source and Ingestion
 
 Scheme data is collected from the MyScheme data source.
@@ -457,11 +474,14 @@ npx prisma migrate deploy
 npm run setup:hybrid
 npm run warm:eligibility -- 100
 npm test
+npm run eval:retrieval
 ```
 
 `npm start` applies reviewed Prisma migrations, then runs `setup:hybrid` to ensure the weighted PostgreSQL GIN full-text index before starting the server. The `GroqEligibilityRules` table is created by the Prisma migrations, not by the setup script. Eligibility warming makes Groq extraction calls, so run it deliberately and use a limit when evaluating; it fills the table opportunistically and never during bulk normalization.
 
 `npm test` runs the backend unit suite with the Node.js test runner. It uses fake database and LLM adapters, so it does not need a live PostgreSQL instance or a Groq API key.
+
+`npm run eval:retrieval` runs the retrieval benchmark against the live catalogue. It needs a populated database (`DATABASE_URL`) and the local embedding and reranker models; no Groq key is used. Pass `-- --queries q01,q02` for a subset, `-- --limit 5` for a smaller candidate sample, and `-- --out path.json` to change the output file. The run requires the reranker to be active and all gold labels to resolve; use `-- --allow-missing-labels` or `-- --allow-unreranked` to override those guards when debugging.
 
 ## Background Synchronization
 
