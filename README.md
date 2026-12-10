@@ -195,7 +195,6 @@ A scheduled synchronization job runs periodically to keep the database updated.
 * Tailwind CSS
 * React Router
 * Axios
-* Lucide React
 
 ### Backend
 
