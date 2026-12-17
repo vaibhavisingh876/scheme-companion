@@ -136,10 +136,11 @@ app.use((err, req, res, next) => {
 });
 
 // ─── Start Cron Scheduler ───────────────────────────────────────────────
-if (process.env.ENABLE_CRON === "true") {
-  console.log("⏰ Cron enabled – starting scheduler...");
-  startMySchemeCron();
-} else {
+// When enabled, the cron is started AFTER the boot warm/preload chain in
+// app.listen below. Starting the stale-sync immediately at boot makes the
+// catalog sync (5k+ enrichments) compete with the model preload for CPU and
+// memory on small instances, starving the first AI requests.
+if (process.env.ENABLE_CRON !== "true") {
   console.log(
     "⏸️ Cron is disabled (set ENABLE_CRON=true to enable)"
   );
@@ -205,5 +206,13 @@ app.listen(PORT, "0.0.0.0", () => {
         console.warn("⚠️ Reranker preload skipped:", err.message);
       }
     })
-    .catch((err) => console.warn("⚠️ Model preload chain failed:", err.message));
+    .catch((err) => console.warn("⚠️ Model preload chain failed:", err.message))
+    .finally(() => {
+      // Start the scheduler (and its stale-boot-sync) only once the catalogue
+      // is warm and both models are resident, so boot work never overlaps.
+      if (process.env.ENABLE_CRON === "true") {
+        console.log("⏰ Cron enabled – starting scheduler...");
+        startMySchemeCron();
+      }
+    });
 });
