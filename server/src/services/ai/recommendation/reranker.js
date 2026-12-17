@@ -42,8 +42,11 @@ export const rerank = async (query, candidates) => {
     const ranked = [];
     // Keep inference bounded on CPU and avoid loading dozens of passages into
     // memory at once. Candidate count is capped by the recommendation service.
-    for (let start = 0; start < candidates.length; start += 4) {
-      const batch = candidates.slice(start, start + 4);
+    // Batch of 1 (not 4): on CPU-starved small instances parallel batches only
+    // timeshare the same core, so wall time is similar, but simultaneous
+    // tokenization/inference activations multiply peak memory and can OOM.
+    for (let start = 0; start < candidates.length; start += 1) {
+      const batch = candidates.slice(start, start + 1);
       const scores = await Promise.all(batch.map(async (candidate) => {
         // TextClassificationPipeline only accepts a string. This model is a
         // cross-encoder, so tokenize the query and passage as a true text pair
