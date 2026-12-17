@@ -35,13 +35,13 @@ The application supports both English and Hinglish queries.
 * State, gender, education, income and caste filtering
 * Occupation-aware recommendations
 * Intent- and purpose-aware filtering for targeted requests
-* Relevance thresholding
+* Rate-limited API endpoints
 * Duplicate removal
 * Scheme bookmarking for authenticated users
 * PostgreSQL database with Prisma ORM
 * MyScheme data ingestion and synchronization
 * Automatic generation of missing scheme embeddings after synchronization
-* Responsive React frontend
+* Responsive React frontend with React Router pages (landing, AI search, saved schemes, auth, scheme details)
 
 ## How It Works
 
@@ -58,7 +58,7 @@ User query -> Groq profile extraction -> MiniLM query embedding
                         |
         Intent / domain filters + dedupe
                         |
-  GroqEligibilityRules (reuse, on-demand, queue)
+  Persisted eligibility rules on Scheme (reuse / on-demand / queue)
                         |
      Deterministic match / no-match / unknown
                         |
@@ -120,13 +120,13 @@ The system therefore applies eligibility rules based on available scheme informa
 * Caste category
 * State
 
-Structured catalogue checks remove clear conflicts. Detailed rules are extracted by Groq from each scheme's raw eligibility text and persisted in the `GroqEligibilityRules` table (one row per scheme, keyed by a hash of that text). Rows are created only when Groq is actually called; bulk normalization never populates the table.
+Structured catalogue checks remove clear conflicts. Detailed rules are extracted by Groq from each scheme's raw eligibility text and persisted on the scheme row itself (`eligibilityRules` JSON plus `eligibilitySourceHash`, `eligibilityStatus`, model version, attempt, and timestamp columns). Rules exist only after Groq has actually been called for that scheme; bulk normalization never populates them.
 
-The request path reuses persisted rules whose source hash still matches. A bounded synchronous extraction warms up to five missing schemes, and the remainder join a paced background queue, so repeated requests and repeated users do not trigger repeat Groq calls. Validation happens before persistence; extraction failures are recorded as attempts and eventually stop retrying.
+The request path reuses persisted rules whose source hash still matches the current eligibility text. By default a bounded synchronous extraction warms one missing scheme (`ELIGIBILITY_ON_DEMAND_BATCH`, default 1) and the remainder join a paced background queue, so repeated requests and repeated users do not trigger repeat Groq calls. Validation happens before persistence; extraction failures are recorded as attempts and eventually stop retrying.
 
-Tuning knobs: `ELIGIBILITY_ON_DEMAND=false` disables synchronous extraction, `ELIGIBILITY_ON_DEMAND_BATCH` (default 5), `ELIGIBILITY_ON_DEMAND_TIMEOUT_MS` (8000), `ELIGIBILITY_MIN_INTERVAL_MS` (20000, background pacing), `ELIGIBILITY_RETRY_COOLDOWN_MS` (1800000, retry window after exhausted failures), and `GROQ_ELIGIBILITY_MODEL` (defaults to `openai/gpt-oss-120b`).
+Tuning knobs: `ELIGIBILITY_ON_DEMAND=false` disables synchronous extraction, `ELIGIBILITY_ON_DEMAND_BATCH` (default 1), `ELIGIBILITY_ON_DEMAND_TIMEOUT_MS` (default 8000), `ELIGIBILITY_ON_DEMAND_MIN_INTERVAL_MS` (default 1000), `ELIGIBILITY_MIN_INTERVAL_MS` (default 20000, background pacing), `ELIGIBILITY_RETRY_COOLDOWN_MS` (default 1800000, retry window after exhausted attempts), `ELIGIBILITY_DAILY_LIMIT_PAUSE_MS` (default 900000, pause when Groq's daily token cap is reached), and `GROQ_ELIGIBILITY_MODEL` (defaults to `openai/gpt-oss-120b`).
 
-Ingestion invalidates only the rule rows whose eligibility text changed. Description, image, and other unrelated updates keep the rules. Deleting a scheme cascades to its rules through the foreign key.
+When a scheme's eligibility text changes, its stored hash no longer matches and the rules are reset for re-extraction; unrelated updates (description, links, etc.) keep the existing rules.
 
 Verification is deterministic. A scheme is labeled `match` only when a stated rule is confirmed; missing, ambiguous, or non-machine-checkable criteria produce `unknown` and are never treated as confirmed eligibility. Confirmed conflicts produce `no_match` and are excluded.
 
@@ -211,7 +211,7 @@ A scheduled synchronization job runs periodically to keep the database updated.
 * `Xenova/ms-marco-MiniLM-L-6-v2` local cross-encoder reranking
 * PostgreSQL full-text search and Reciprocal Rank Fusion
 * Cosine similarity with separate eligibility verification
-* Persisted per-scheme Groq eligibility rules (`GroqEligibilityRules`) with source-hash invalidation
+* Persisted per-scheme Groq eligibility rules stored on the Scheme row (JSON + source hash) with hash-based invalidation
 
 ### Authentication
 
@@ -241,17 +241,27 @@ scheme-companion/
 │
 ├── server/
 │   ├── src/
+│   │   ├── config/          (Prisma client setup)
 │   │   ├── controllers/
 │   │   ├── routes/
 │   │   ├── middleware/
 │   │   ├── services/
 │   │   │   └── ai/
+│   │   │       ├── groqService.js
+│   │   │       ├── embeddingService.js / embeddingModel.js
+│   │   │       └── recommendation/   (retrieval, ranking, eligibility, ...)
 │   │   ├── validators/
-│   │   ├── ingestion/
+│   │   ├── ingestion/       (MyScheme sync, cron)
+│   │   ├── cache/           (candidate snapshot data)
+│   │   ├── scripts/         (setup:hybrid, warm:eligibility, backfill)
+│   │   ├── utils/
 │   │   └── index.js
 │   │
 │   ├── prisma/
-│   │   └── schema.prisma
+│   │   ├── schema.prisma
+│   │   └── migrations/
+│   ├── test/                (Node test runner unit tests)
+│   ├── eval/                (retrieval benchmark)
 │   │
 │   └── package.json
 │
@@ -287,18 +297,23 @@ Routes handle incoming requests, controllers coordinate application logic, and s
 
 ## API Endpoints
 
+### General
+
+| Method | Endpoint | Description        |
+| ------ | -------- | ------------------ |
+| GET    | `/`      | Health check       |
+
 ### Schemes
 
-| Method | Endpoint              | Description                  |
-| ------ | --------------------- | ---------------------------- |
-| GET    | `/api/schemes`        | Fetch schemes                |
-| POST   | `/api/schemes/search` | Search schemes using filters |
+| Method | Endpoint       | Description                                        |
+| ------ | -------------- | -------------------------------------------------- |
+| GET    | `/api/schemes` | Fetch paginated active schemes (`page`, `limit`)   |
 
 ### AI
 
-| Method | Endpoint                  | Description                                              |
-| ------ | ------------------------- | -------------------------------------------------------- |
-| POST   | `/api/ai/extract-profile` | Extract a structured profile from natural-language input |
+| Method | Endpoint                  | Description                                                                 |
+| ------ | ------------------------- | --------------------------------------------------------------------------- |
+| POST   | `/api/ai/extract-profile` | Run the recommendation pipeline for a `{ "message": "..." }` body; returns the extracted `profile`, ranked `schemes`, and `meta` |
 
 ### Authentication
 
@@ -328,7 +343,7 @@ The database contains models for core application entities such as:
 * Raw scheme data
 * Synchronization jobs
 
-Scheme records contain structured eligibility information as well as searchable text and embeddings used by the recommendation system.
+Scheme records contain the raw eligibility text, Groq-extracted eligibility rule columns (`eligibilityRules`, source hash, status, model version, attempts), and the searchable text and embeddings used by the recommendation system. There is no separate eligibility-rules table; the rules live on the Scheme row.
 
 Bookmarks use a user-scheme relationship so that authenticated users can save and manage schemes.
 
@@ -367,16 +382,44 @@ The backend also validates AI-extracted profile data before using it in the reco
 
 ### Server
 
-Create a `.env` file inside the `server` directory.
+Create a `.env` file inside the `server` directory. The server exits on startup if any required variable is missing.
+
+Required:
 
 ```env
 DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_jwt_secret
 GROQ_API_KEY=your_groq_api_key
 MYSCHEME_API_KEY=your_myscheme_api_key
+```
+
+Optional:
+
+```env
 PORT=5000
-ENABLE_CRON=false
 NODE_ENV=development
+ENABLE_CRON=false                  # true enables the scheduled MyScheme sync (every 6 hours)
+CORS_ORIGINS=https://app.example.com,https://staging.example.com
+
+# Reranker (defaults shown)
+RERANKER_ENABLED=true              # false disables the cross-encoder
+RERANKER_MODEL=Xenova/ms-marco-MiniLM-L-6-v2
+
+# Groq (defaults shown)
+GROQ_ELIGIBILITY_MODEL=openai/gpt-oss-120b
+GROQ_BASE_URL=                     # only needed for a Groq-compatible proxy
+
+# Eligibility extraction tuning (defaults shown)
+ELIGIBILITY_ON_DEMAND=true
+ELIGIBILITY_ON_DEMAND_BATCH=1
+ELIGIBILITY_ON_DEMAND_TIMEOUT_MS=8000
+ELIGIBILITY_ON_DEMAND_MIN_INTERVAL_MS=1000
+ELIGIBILITY_MIN_INTERVAL_MS=20000
+ELIGIBILITY_RETRY_COOLDOWN_MS=1800000
+ELIGIBILITY_DAILY_LIMIT_PAUSE_MS=900000
+ELIGIBILITY_REUSE_PREVIOUS_RULES=true
+ELIGIBILITY_WARM_ENABLED=true
+ELIGIBILITY_WARM_BATCH=100
 ```
 
 ### Client
@@ -476,7 +519,7 @@ npm test
 npm run eval:retrieval
 ```
 
-`npm start` applies reviewed Prisma migrations, then runs `setup:hybrid` to ensure the weighted PostgreSQL GIN full-text index before starting the server. The `GroqEligibilityRules` table is created by the Prisma migrations, not by the setup script. Eligibility warming makes Groq extraction calls, so run it deliberately and use a limit when evaluating; it fills the table opportunistically and never during bulk normalization.
+`npm start` applies reviewed Prisma migrations, then runs `setup:hybrid` to ensure the weighted PostgreSQL GIN full-text index before starting the server. The eligibility rule columns on `Scheme` are created by the Prisma migrations, not by the setup script. Eligibility warming makes Groq extraction calls, so run it deliberately and use a limit when evaluating; it fills `Scheme.eligibilityRules` opportunistically and never during bulk normalization.
 
 `npm test` runs the backend unit suite with the Node.js test runner. It uses fake database and LLM adapters, so it does not need a live PostgreSQL instance or a Groq API key.
 
@@ -488,7 +531,7 @@ The backend contains a scheduled MyScheme synchronization job.
 
 The synchronization process is designed to periodically update scheme information and maintain the local database.
 
-The cron configuration runs the synchronization every six hours when enabled.
+The cron configuration runs the synchronization every six hours when enabled (`ENABLE_CRON=true`). Each scheduled run also backfills embeddings for schemes that are missing them, refreshes the in-memory candidate cache, and runs a bounded eligibility-warm pass over pending schemes (`ELIGIBILITY_WARM_BATCH`, default 100 per run).
 
 For local development, cron execution can be disabled through the environment configuration.
 
@@ -523,9 +566,21 @@ Potential future improvements include:
 
 ## Deployment
 
-The frontend is deployed using Vercel.
+The frontend is deployed on Vercel and the backend as a separate Node.js service with a PostgreSQL database.
 
-The backend can be deployed separately as a Node.js service with a PostgreSQL database.
+**Frontend (Vercel)**
+
+- Root directory: `client/`
+- Build command: `npm run build` (Vite output)
+- Environment variable: `VITE_API_URL` set to the backend URL including `/api` (for example `https://your-backend.example.com/api`)
+
+**Backend (for example Render, or any Node.js host)**
+
+- Root directory: `server/`
+- Build command: `npm install` (the `postinstall` script runs `prisma generate`)
+- Start command: `npm start` — applies Prisma migrations (`prisma migrate deploy`), ensures the full-text GIN index (`setup:hybrid`), then starts the server. Do not start with plain `node src/index.js` in production, or database migrations will be skipped and Scheme queries can fail on schema drift.
+- Set all required environment variables listed above (`DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`, `MYSCHEME_API_KEY`) and `NODE_ENV=production`.
+- The embedding and reranker models download from Hugging Face on first use, so the first AI request on a fresh instance is slow; on small instances (512 MB RAM) consider `RERANKER_ENABLED=false` to reduce memory use.
 
 Production deployments require the appropriate environment variables and database configuration.
 
