@@ -1,5 +1,8 @@
 import prisma from "../config/prisma.js";
-import { candidateCache } from "../utils/cache.js";
+
+// NOTE: this endpoint always queries PostgreSQL. The in-memory candidate
+// catalogue is intentionally slim (embeddings only, for AI retrieval), so it
+// no longer doubles as the schemes-list cache.
 
 const SCHEME_LIST_SELECT = {
   id: true,
@@ -27,28 +30,9 @@ export const getAllSchemes = async (req, res) => {
   const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 50, 100));
   const skip = (page - 1) * limit;
 
-  const cachedSchemes = candidateCache.get("active");
-  if (cachedSchemes?.length) {
-    const newestFirst = [...cachedSchemes].sort(
-      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-    );
-    const schemes = newestFirst.slice(skip, skip + limit);
-    return res.status(200).json({
-      success: true,
-      schemes,
-      count: schemes.length,
-      meta: {
-        total: newestFirst.length,
-        page,
-        limit,
-        totalPages: Math.ceil(newestFirst.length / limit),
-        cached: true,
-      },
-    });
-  }
-
   try {
-    const [schemes, total] = await prisma.$transaction([
+    // Read-only list + count: no transaction needed.
+    const [schemes, total] = await Promise.all([
       prisma.scheme.findMany({
         where: { isActive: true },
         select: SCHEME_LIST_SELECT,

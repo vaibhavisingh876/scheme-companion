@@ -14,7 +14,8 @@ export const normalizeState = (state = "") =>
     .trim();
 
 export const cosineSimilarity = (a, b) => {
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || a.length === 0) {
+  // Accept plain arrays and typed arrays (Float32Array catalogue embeddings).
+  if (!a || !b || a.length !== b.length || a.length === 0) {
     return 0;
   }
   let dotProduct = 0;

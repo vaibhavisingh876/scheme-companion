@@ -19,8 +19,8 @@ export const stateAllowed = (schemeState, userState) => {
 export const vectorSearchRank = (candidates, queryEmbedding, topK) => {
   const scored = [];
   for (const s of candidates) {
-    const hasDesc = Array.isArray(s.descriptionEmbedding) && s.descriptionEmbedding.length > 0;
-    const hasElig = Array.isArray(s.eligibilityEmbedding) && s.eligibilityEmbedding.length > 0;
+    const hasDesc = s.descriptionEmbedding?.length > 0;
+    const hasElig = s.eligibilityEmbedding?.length > 0;
     if (!hasDesc && !hasElig) continue;
 
     const descSim = hasDesc ? cosineSimilarity(queryEmbedding, s.descriptionEmbedding) : 0;

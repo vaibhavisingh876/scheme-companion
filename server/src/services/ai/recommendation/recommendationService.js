@@ -21,27 +21,33 @@ import {
 
 const MAX_RESULTS = 20;
 
-// Only what scoring + hard filtering need. Embeddings dominate payload size, so
-// text/display columns are fetched separately for the final top results.
+// Only what vector scoring needs stays resident in memory. Keeping the full
+// text of every scheme here costs hundreds of MB and OOMs small instances
+// (Render free: 512MB) as soon as the embedding/reranker models load, so the
+// ≤200-scheme retrieval pool's text fields are fetched per request instead
+// (POOL_SELECT below). Display fields for the final top results were already
+// fetched separately at the end of the pipeline.
 const CANDIDATE_SELECT = {
+  id: true,
+  name: true,
+  state: true,
+  descriptionEmbedding: true,
+  eligibilityEmbedding: true,
+};
+
+// Text fields the reranker, intent filters, and verification read for pool
+// candidates. Embeddings are excluded; they come from the slim catalogue rows.
+const POOL_SELECT = {
   id: true,
   name: true,
   description: true,
   benefits: true,
   eligibility: true,
   category: true,
-  ministry: true,
   state: true,
   tags: true,
   externalId: true,
   isScholarship: true,
-  schemeFor: true,
-  applicationLink: true,
-  sourceUrl: true,
-  descriptionEmbedding: true,
-  eligibilityEmbedding: true,
-  documentsRequired: true,
-  createdAt: true,
 };
 
 const DISPLAY_SELECT = {
@@ -101,7 +107,13 @@ const loadCandidates = async () => {
     skip += CANDIDATE_PAGE;
   }
 
-  return rows;
+  // Float32Array halves embedding memory vs plain JS number arrays and is
+  // what cosineSimilarity consumes; the catalogue is ~5k x 768 floats.
+  return rows.map((row) => ({
+    ...row,
+    descriptionEmbedding: Float32Array.from(row.descriptionEmbedding || []),
+    eligibilityEmbedding: Float32Array.from(row.eligibilityEmbedding || []),
+  }));
 };
 
 const getCandidates = async () => {
@@ -471,6 +483,22 @@ export const recommendSchemes = async (message) => {
   metrics.count("fusedCandidates", retrieval.counts.fused);
   metrics.count("candidatePool", retrieval.counts.pool);
 
+  // The resident catalogue is intentionally slim (embeddings + id/name/state).
+  // Fetch the pool's text fields (≤200 rows) so reranking, intent filters, and
+  // verification read the same scheme text they always did, without keeping
+  // ~5k schemes' full text in memory.
+  const poolRows = retrieval.schemes.length
+    ? await prisma.scheme.findMany({
+        where: { id: { in: retrieval.schemes.map((s) => s.id) } },
+        select: POOL_SELECT,
+      })
+    : [];
+  const poolById = new Map(poolRows.map((row) => [row.id, row]));
+  const poolSchemes = retrieval.schemes.map((scheme) => ({
+    ...scheme,
+    ...(poolById.get(scheme.id) || {}),
+  }));
+
   // 4. Rerank only the top RERANK_INPUT (50) fused candidates. The RRF tail is
   //    intentionally dropped: it did not survive reranking, and appending it
   //    would reintroduce weakly-relevant schemes.
@@ -479,7 +507,7 @@ export const recommendSchemes = async (message) => {
   // 50 slots and valid scholarships never reach reranking.
   // Target-group mismatches only reduce fit, so they stay in the pool and are
   // demoted during final ranking instead of consuming nothing at all.
-  const rerankInput = retrieval.schemes
+  const rerankInput = poolSchemes
     .filter((scheme) => {
       const preliminary = verifySchemeEligibility(scheme, profile, null, trimmed);
       return preliminary.status !== "no_match";
