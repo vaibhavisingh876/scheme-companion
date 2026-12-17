@@ -31,7 +31,10 @@ const passageFor = (scheme) =>
   [scheme.name, scheme.description, scheme.eligibility]
     .filter(Boolean)
     .join("\n")
-    .slice(0, 6000);
+    // The tokenizer truncates to 512 tokens (~2000 chars of English) anyway;
+    // slicing here avoids tokenizing thousands of chars that get discarded,
+    // which matters on CPU-starved instances.
+    .slice(0, 2000);
 
 export const rerank = async (query, candidates) => {
   if (!Array.isArray(candidates) || candidates.length === 0) return [];
@@ -42,11 +45,8 @@ export const rerank = async (query, candidates) => {
     const ranked = [];
     // Keep inference bounded on CPU and avoid loading dozens of passages into
     // memory at once. Candidate count is capped by the recommendation service.
-    // Batch of 1 (not 4): on CPU-starved small instances parallel batches only
-    // timeshare the same core, so wall time is similar, but simultaneous
-    // tokenization/inference activations multiply peak memory and can OOM.
-    for (let start = 0; start < candidates.length; start += 1) {
-      const batch = candidates.slice(start, start + 1);
+    for (let start = 0; start < candidates.length; start += 4) {
+      const batch = candidates.slice(start, start + 4);
       const scores = await Promise.all(batch.map(async (candidate) => {
         // TextClassificationPipeline only accepts a string. This model is a
         // cross-encoder, so tokenize the query and passage as a true text pair
