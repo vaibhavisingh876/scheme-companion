@@ -8,6 +8,8 @@ import prisma from "./config/prisma.js";
 
 import { startMySchemeCron } from "./ingestion/jobs/myschemeCron.js";
 import { warmCandidateCache } from "./services/ai/recommendation/recommendationService.js";
+import { getExtractor } from "./services/ai/embeddingModel.js";
+import { preloadReranker } from "./services/ai/recommendation/reranker.js";
 
 import schemeRoutes from "./routes/schemeRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
@@ -185,5 +187,23 @@ const startDatabaseKeepalive = () => {
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`🚀 Server running on port ${PORT}`);
   startDatabaseKeepalive();
-  warmCandidateCache();
+  // Warm the catalogue, then preload both AI models sequentially. Loading
+  // them here (off the request path) keeps the first AI request fast and
+  // avoids a long event-loop block mid-request on small instances.
+  void warmCandidateCache()
+    .then(async () => {
+      try {
+        await getExtractor();
+        console.log("🤖 Embedding model preloaded.");
+      } catch (err) {
+        console.warn("⚠️ Embedding preload skipped:", err.message);
+      }
+      try {
+        await preloadReranker();
+        console.log("🤖 Reranker preloaded.");
+      } catch (err) {
+        console.warn("⚠️ Reranker preload skipped:", err.message);
+      }
+    })
+    .catch((err) => console.warn("⚠️ Model preload chain failed:", err.message));
 });

@@ -76,3 +76,10 @@ export const rerank = async (query, candidates) => {
 };
 
 export const isRerankerActive = () => active;
+
+// Load the model at boot so the first user request does not pay the
+// download/session-creation latency (which can exceed proxy timeouts on
+// small instances and look like a crash).
+export const preloadReranker = async () => {
+  await getClassifier();
+};

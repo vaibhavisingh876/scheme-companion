@@ -1,7 +1,7 @@
 import { getExtractor } from "../embeddingModel.js";
 import { normalizeState } from "../../../utils/helpers.js";
 import prisma from "../../../config/prisma.js";
-import { embeddingCache, candidateCache } from "../../../utils/cache.js";
+import { embeddingCache } from "../../../utils/cache.js";
 import { buildQueryText, buildRetrievalKeywordText } from "./searchTextBuilder.js";
 import { extractUserProfile } from "../groqService.js";
 import { keywordSearch } from "./keywordSearch.js";
@@ -71,6 +71,11 @@ const DISPLAY_SELECT = {
 const CANDIDATE_PAGE = 500;
 let candidatesLoadPromise = null;
 let candidateWarmRetryTimer = null;
+// Deliberately NOT node-cache: its clone-on-read turns Float32Array
+// embeddings into prototype shells whose .length access throws
+// ("incompatible receiver"). A plain module variable keeps the typed
+// arrays intact.
+let cachedCandidates = null;
 
 const loadCandidates = async () => {
   // Read the current catalogue from PostgreSQL. A persistent JSON snapshot can
@@ -117,13 +122,12 @@ const loadCandidates = async () => {
 };
 
 const getCandidates = async () => {
-  const cached = candidateCache.get("active");
-  if (cached) return cached;
+  if (cachedCandidates) return cachedCandidates;
 
   if (!candidatesLoadPromise) {
     candidatesLoadPromise = loadCandidates()
       .then((rows) => {
-        candidateCache.set("active", rows);
+        cachedCandidates = rows;
         return rows;
       })
       .finally(() => {
@@ -157,7 +161,7 @@ export const warmCandidateCache = async () => {
 };
 
 export const invalidateCandidateCache = () => {
-  candidateCache.del("active");
+  cachedCandidates = null;
 };
 
 
