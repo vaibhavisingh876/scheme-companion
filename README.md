@@ -105,7 +105,7 @@ The system calculates cosine similarity between the user's query embedding and s
 
 This allows semantically related schemes to be discovered even when the user does not use the exact terminology present in the scheme data.
 
-The fused candidate pool is reranked with the local `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder. It loads on first use and runs through the Transformers.js dependency already used for embeddings. Only the top 50 fused candidates are reranked; the remaining RRF tail is dropped rather than appended, so weakly relevant schemes cannot re-enter the shortlist. Set `RERANKER_ENABLED=false` to disable it or `RERANKER_MODEL` to select another compatible model. If model loading fails, recommendations fall back to the RRF ranking.
+The fused candidate pool is reranked with the local `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder. It loads on first use and runs through the Transformers.js dependency already used for embeddings. Only the top 50 fused candidates are reranked; the remaining RRF tail is dropped rather than appended, so weakly relevant schemes cannot re-enter the shortlist. Set `RERANKER_ENABLED=false` to disable it or `RERANKER_MODEL` to select another compatible model. If model loading fails, recommendations fall back to the RRF ranking. Both the embedding and reranker models run in a worker thread, so inference never blocks other API requests, and reranking is capped by `RERANK_TIME_BUDGET_MS` (default 6000); candidates beyond the budget keep their RRF order.
 
 ### 4. Eligibility Filtering
 
@@ -404,6 +404,12 @@ CORS_ORIGINS=https://app.example.com,https://staging.example.com
 # Reranker (defaults shown)
 RERANKER_ENABLED=true              # false disables the cross-encoder
 RERANKER_MODEL=Xenova/ms-marco-MiniLM-L-6-v2
+RERANK_INPUT=50                   # candidates sent to the cross-encoder
+RERANK_BATCH_SIZE=16              # passages per inference round trip
+RERANK_TIME_BUDGET_MS=6000        # cap reranking per request; remainder keeps RRF order (0 = no cap)
+VECTOR_TOP_K=100
+KEYWORD_TOP_K=100
+CANDIDATE_POOL=200
 
 # Groq (defaults shown)
 GROQ_ELIGIBILITY_MODEL=openai/gpt-oss-120b
@@ -412,7 +418,7 @@ GROQ_BASE_URL=                     # only needed for a Groq-compatible proxy
 # Eligibility extraction tuning (defaults shown)
 ELIGIBILITY_ON_DEMAND=true
 ELIGIBILITY_ON_DEMAND_BATCH=1
-ELIGIBILITY_ON_DEMAND_TIMEOUT_MS=8000
+ELIGIBILITY_ON_DEMAND_TIMEOUT_MS=3000
 ELIGIBILITY_ON_DEMAND_MIN_INTERVAL_MS=1000
 ELIGIBILITY_MIN_INTERVAL_MS=20000
 ELIGIBILITY_RETRY_COOLDOWN_MS=1800000
@@ -581,6 +587,28 @@ The frontend is deployed on Vercel and the backend as a separate Node.js service
 - Start command: `npm start` — applies Prisma migrations (`prisma migrate deploy`), ensures the full-text GIN index (`setup:hybrid`), then starts the server. Do not start with plain `node src/index.js` in production, or database migrations will be skipped and Scheme queries can fail on schema drift.
 - Set all required environment variables listed above (`DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`, `MYSCHEME_API_KEY`) and `NODE_ENV=production`.
 - The embedding and reranker models download from Hugging Face on first use, so the first AI request on a fresh instance is slow; on small instances (512 MB RAM) consider `RERANKER_ENABLED=false` to reduce memory use.
+
+### Free-tier tuning (Render, 512 MB)
+
+The embedding and cross-encoder models now run in a worker thread, so a slow AI
+request no longer blocks the rest of the API. On a free instance the CPU is
+still the bottleneck; these environment variables keep queries within seconds:
+
+```env
+RERANK_INPUT=30
+RERANK_TIME_BUDGET_MS=4000
+ELIGIBILITY_ON_DEMAND=false
+```
+
+- `ELIGIBILITY_ON_DEMAND=false` removes the synchronous Groq extraction from the
+  request path; rules are still filled in by the paced background queue and are
+  reused by later requests.
+- `RERANKER_ENABLED=false` is the last resort: it removes the cross-encoder
+  entirely (lowest latency, lower top-5 recall).
+- The model cache lives under `node_modules`, so every deploy re-downloads the
+  models on first use. An external keep-warm ping (for example a free cron
+  service hitting `/` every 10 minutes) avoids Render's spin-down and the
+  repeated cold start.
 
 Production deployments require the appropriate environment variables and database configuration.
 

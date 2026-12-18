@@ -120,25 +120,16 @@ Translate the user's need into 3-5 concise, comma-separated search phrases using
   - "widow pension" -> "widow-support" or "pension"
   - If unclear -> "unknown".`;
 
-export const extractUserProfile = async (message, metrics = {}) => {
-  const cacheKey = String(message)
-    .trim()
-    .toLowerCase()
-    .slice(0, 500);
-
-  const cached = profileCache.get(cacheKey);
-
-  if (cached) {
-    console.log("Profile cache hit");
-    return cached;
-  }
-
+const doExtractUserProfile = async (message, metrics = {}) => {
   try {
     metrics.onLLMCall?.();
     const response =
       await groqClientInstance.chat.completions.create({
         model: "openai/gpt-oss-120b",
         temperature: 0.1,
+        // The profile JSON is small; without a cap the model can spend a long
+        // time generating before the request resolves.
+        max_tokens: 1024,
         response_format: { type: "json_object" },
         messages: [
           {
@@ -188,7 +179,10 @@ export const extractUserProfile = async (message, metrics = {}) => {
 
     const result = profileSchema.parse(parsed);
 
-    profileCache.set(cacheKey, result);
+    profileCache.set(
+      String(message).trim().toLowerCase().slice(0, 500),
+      result
+    );
 
     return result;
   } catch (err) {
@@ -202,4 +196,26 @@ export const extractUserProfile = async (message, metrics = {}) => {
 
     throw err;
   }
+};
+
+// Concurrent requests for the same message share one Groq call (a double
+// submit must not pay twice), and completed profiles are cached for an hour.
+const inFlightProfiles = new Map();
+
+export const extractUserProfile = async (message, metrics = {}) => {
+  const cacheKey = String(message).trim().toLowerCase().slice(0, 500);
+
+  const cached = profileCache.get(cacheKey);
+  if (cached) {
+    console.log("Profile cache hit");
+    return cached;
+  }
+
+  if (inFlightProfiles.has(cacheKey)) return inFlightProfiles.get(cacheKey);
+
+  const promise = doExtractUserProfile(message, metrics).finally(() =>
+    inFlightProfiles.delete(cacheKey)
+  );
+  inFlightProfiles.set(cacheKey, promise);
+  return promise;
 };

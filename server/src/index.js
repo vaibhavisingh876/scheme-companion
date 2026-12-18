@@ -8,7 +8,7 @@ import prisma from "./config/prisma.js";
 
 import { startMySchemeCron } from "./ingestion/jobs/myschemeCron.js";
 import { warmCandidateCache } from "./services/ai/recommendation/recommendationService.js";
-import { getExtractor } from "./services/ai/embeddingModel.js";
+import { preloadInference } from "./services/ai/inferenceClient.js";
 import { preloadReranker } from "./services/ai/recommendation/reranker.js";
 
 import schemeRoutes from "./routes/schemeRoutes.js";
@@ -194,7 +194,7 @@ app.listen(PORT, "0.0.0.0", () => {
   void warmCandidateCache()
     .then(async () => {
       try {
-        await getExtractor();
+        await preloadInference({ embedding: true, reranker: false });
         console.log("🤖 Embedding model preloaded.");
       } catch (err) {
         console.warn("⚠️ Embedding preload skipped:", err.message);

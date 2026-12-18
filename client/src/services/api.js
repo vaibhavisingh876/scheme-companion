@@ -7,6 +7,9 @@ if (!API_URL) {
 }
 const api = axios.create({
   baseURL: API_URL,
+  // Never let the UI wait forever: a hung backend request should surface as an
+  // error the user can retry instead of an endless spinner.
+  timeout: 120000,
 });
 
 // Attach token if present

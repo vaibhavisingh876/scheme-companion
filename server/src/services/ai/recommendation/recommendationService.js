@@ -35,22 +35,11 @@ const CANDIDATE_SELECT = {
   eligibilityEmbedding: true,
 };
 
-// Text fields the reranker, intent filters, and verification read for pool
-// candidates. Embeddings are excluded; they come from the slim catalogue rows.
+// Text fields the reranker, intent filters, verification, and the final
+// response read for pool candidates. Embeddings are excluded; they come from
+// the slim catalogue rows. Display fields are included so the final response
+// does not need a second database round trip.
 const POOL_SELECT = {
-  id: true,
-  name: true,
-  description: true,
-  benefits: true,
-  eligibility: true,
-  category: true,
-  state: true,
-  tags: true,
-  externalId: true,
-  isScholarship: true,
-};
-
-const DISPLAY_SELECT = {
   id: true,
   name: true,
   description: true,
@@ -65,6 +54,7 @@ const DISPLAY_SELECT = {
   applicationLink: true,
   sourceUrl: true,
   tags: true,
+  externalId: true,
 };
 
 // Keep batches small enough for Supabase's session pooler to stream reliably.
@@ -162,6 +152,34 @@ export const warmCandidateCache = async () => {
 
 export const invalidateCandidateCache = () => {
   cachedCandidates = null;
+  recommendationCache.clear();
+};
+
+// Short-lived cache for complete responses. Repeated queries skip the whole
+// pipeline (embedding, FTS, rerank, eligibility) and return immediately.
+const RECOMMENDATION_CACHE_TTL_MS = 5 * 60 * 1000;
+const RECOMMENDATION_CACHE_MAX = 100;
+const recommendationCache = new Map();
+
+const getCachedRecommendation = (key) => {
+  const entry = recommendationCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.at > RECOMMENDATION_CACHE_TTL_MS) {
+    recommendationCache.delete(key);
+    return null;
+  }
+  // Refresh LRU position.
+  recommendationCache.delete(key);
+  recommendationCache.set(key, entry);
+  return entry.value;
+};
+
+const setCachedRecommendation = (key, value) => {
+  if (recommendationCache.size >= RECOMMENDATION_CACHE_MAX) {
+    const oldest = recommendationCache.keys().next().value;
+    recommendationCache.delete(oldest);
+  }
+  recommendationCache.set(key, { at: Date.now(), value });
 };
 
 
@@ -451,7 +469,18 @@ export const recommendSchemes = async (message) => {
   const trimmed = (message || "").trim();
   if (!trimmed) return { error: "message is required" };
 
+  const cacheKey = trimmed.toLowerCase();
+  const cached = getCachedRecommendation(cacheKey);
+  if (cached) {
+    return { ...cached, meta: { ...cached.meta, cached: true } };
+  }
+
   const metrics = createMetrics();
+
+  // Loading the catalogue is independent of the Groq profile call, so kick it
+  // off immediately and await it only when retrieval actually needs it.
+  const candidatesPromise = getCandidates();
+  candidatesPromise.catch(() => {}); // rejection is handled at the await below
 
   // 1. Extract structured profile from user conversation
   const profile = await metrics.time("profileExtraction", () => extractUserProfile(trimmed, {
@@ -465,7 +494,7 @@ export const recommendSchemes = async (message) => {
 
   // 3. Load all active schemes (cached), then narrow to a hybrid candidate pool
   //    (vector + keyword search fused via RRF).
-  const allCandidates = await metrics.time("loadCandidates", () => getCandidates());
+  const allCandidates = await metrics.time("loadCandidates", () => candidatesPromise);
 
   if (!allCandidates.length) {
     return {
@@ -656,21 +685,8 @@ export const recommendSchemes = async (message) => {
   );
   const topResults = rankEligibilityResults(verified, { limit: MAX_RESULTS });
 
-  // 9. Attach full display fields for the top results only, then format.
-  let displayRows;
-  try {
-    displayRows = await prisma.scheme.findMany({
-      where: { id: { in: topResults.map((s) => s.id) } },
-      select: DISPLAY_SELECT,
-    });
-  } catch (err) {
-    // Candidate rows already contain enough fields to return useful results.
-    // Keep recommendations available if Supabase drops after the cache warmed.
-    console.warn("[recommendations] display lookup failed; using cached candidate data:", err.message);
-    displayRows = [];
-  }
-  const displayById = new Map(displayRows.map((row) => [row.id, row]));
-
+  // 9. Format the response. Display fields were fetched together with the
+  //    pool rows (POOL_SELECT), so no second database round trip is needed.
   const results = topResults.map((scheme) => {
     const relevanceScore = publicRelevanceScore(scheme, maxRrf);
     const {
@@ -686,7 +702,6 @@ export const recommendSchemes = async (message) => {
 
     return {
       ...rest,
-      ...displayById.get(rest.id),
       relevanceScore,
       eligibilityStatus: _eligibilityStatus,
       eligibilityChecks: _eligibilityChecks,
@@ -696,7 +711,7 @@ export const recommendSchemes = async (message) => {
   const summary = metrics.summary();
   logMetrics(profile.primaryIntent || "query", summary);
 
-  return {
+  const result = {
     profile: { ...profile },
     schemes: results,
     meta: {
@@ -708,4 +723,7 @@ export const recommendSchemes = async (message) => {
       monitoring: summary,
     },
   };
+
+  setCachedRecommendation(cacheKey, result);
+  return result;
 };

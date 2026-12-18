@@ -26,7 +26,7 @@ const DEFAULT_MIN_CALL_INTERVAL_MS = envInt("ELIGIBILITY_MIN_INTERVAL_MS", 20000
 // plus eligibility extraction stays below Groq's per-minute token budget.
 // Remaining schemes are handled by the paced background queue.
 const DEFAULT_ON_DEMAND_LIMIT = envInt("ELIGIBILITY_ON_DEMAND_BATCH", 1);
-const DEFAULT_ON_DEMAND_TIMEOUT_MS = envInt("ELIGIBILITY_ON_DEMAND_TIMEOUT_MS", 8000);
+const DEFAULT_ON_DEMAND_TIMEOUT_MS = envInt("ELIGIBILITY_ON_DEMAND_TIMEOUT_MS", 3000);
 const DEFAULT_ON_DEMAND_MIN_INTERVAL_MS = envInt("ELIGIBILITY_ON_DEMAND_MIN_INTERVAL_MS", 1000);
 const DEFAULT_ON_DEMAND_ENABLED = process.env.ELIGIBILITY_ON_DEMAND !== "false";
 const DEFAULT_RETRY_COOLDOWN_MS = envInt(
