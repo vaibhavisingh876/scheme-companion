@@ -110,7 +110,7 @@ Translate the user's need into 3-5 concise, comma-separated search phrases using
 - CasteCategory: "general" | "sc" | "st" | "obc" | "vjnt" | "sbc" | "sebc" | "nt" | "ebc" | "minority" | "unknown". Preserve a specific group such as VJNT instead of mapping it to a broader group. If unmentioned, return "unknown". Never assume "general".
 - EconomicCategory: return "ews" only when the beneficiary explicitly says EWS / Economically Weaker Section; otherwise "unknown".
 - InstitutionType: the beneficiary's school type, only when explicitly stated: government, government-aided, local-body, private, residential, or unknown. Do not confuse the student's school type with scheme school eligibility.
-- supportTypes: include each support type explicitly requested; a request for "a loan or scholarship" includes both scholarship and education_loan. Include fee_assistance when the user asks for help paying school or tuition fees.
+- supportTypes: include each support type explicitly requested; a request for "a loan or scholarship" includes both scholarship and education_loan. Include fee_assistance when the user asks for help paying school or tuition fees. Include education_loan only when the loan is for education or study; a housing, vehicle, or business loan is not an education loan.
 - PrimaryIntent: Must represent the beneficiary's true need:
   - When help is for medical treatment, cancer, surgery, illness, hospital care, set to "treatment" or "medical" (even if the user asks for a "loan" or "paisa" to pay for it!).
   - "scholarship chahiye" -> "scholarship"
@@ -124,8 +124,7 @@ const doExtractUserProfile = async (message, metrics = {}) => {
   try {
     metrics.onLLMCall?.();
     const response =
-      await groqClientInstance.chat.completions.create({
-        model: "openai/gpt-oss-120b",
+      await groqClientInstance.chat.completions.create({ // sdk ka function hai ye we r sending llm call using
         temperature: 0.1,
         // The profile JSON is small; without a cap the model can spend a long
         // time generating before the request resolves.
@@ -160,7 +159,15 @@ const doExtractUserProfile = async (message, metrics = {}) => {
         : []
     );
     if (/\bscholarships?\b/i.test(message)) supportTypes.add("scholarship");
-    if (/\b(?:education|student|school)?\s*(?:loan|credit|udhaar)\b/i.test(message)) supportTypes.add("education_loan");
+    // A loan mention alone is not an education loan: require education context
+    // near the loan word (either order), so "home loan" or "Mudra loan" stays out.
+    // A nearby non-education purpose word (home, vehicle, shop, ...) overrides the
+    // education context: "I am a student and want a home loan" is a housing loan.
+    const educationLoanContext =
+      /\b(?:education|student|school|college|university|tuition|fees?)\b[^.]{0,40}\b(?:loan|credit|udhaar)\b|\b(?:loan|credit|udhaar)\b[^.]{0,40}\b(?:education|student|school|college|university|tuition|fees?)\b/i;
+    const nonEducationLoanPurpose =
+      /\b(?:home|house|housing|vehicle|car|bike|business|shop|mudra|personal|gold|ghar|makaan)\b[^.]{0,20}\b(?:loan|credit|udhaar)\b/i;
+    if (educationLoanContext.test(message) && !nonEducationLoanPurpose.test(message)) supportTypes.add("education_loan");
     if (/\b(?:fees?|tuition|can(?:not|'t) afford|afford the fees)\b/i.test(message)) supportTypes.add("fee_assistance");
     parsed.supportTypes = [...supportTypes];
     if (/\bprivate\s+(?:unaided\s+)?school\b/i.test(message)) {
