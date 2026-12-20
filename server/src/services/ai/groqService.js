@@ -125,6 +125,7 @@ const doExtractUserProfile = async (message, metrics = {}) => {
     metrics.onLLMCall?.();
     const response =
       await groqClientInstance.chat.completions.create({ // sdk ka function hai ye we r sending llm call using
+        model: "openai/gpt-oss-120b",
         temperature: 0.1,
         // The profile JSON is small; without a cap the model can spend a long
         // time generating before the request resolves.
